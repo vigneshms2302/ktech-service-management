@@ -128,7 +128,7 @@ export const JobList: React.FC<JobListProps> = ({ onSelectJob, onNewJob }) => {
             border: '1px solid var(--border-color)',
             borderRadius: '6px',
             padding: '6px 12px',
-            minWidth: '320px',
+            minWidth: 'min(100%, 240px)',
             flex: 1,
           }}
         >
@@ -202,7 +202,7 @@ export const JobList: React.FC<JobListProps> = ({ onSelectJob, onNewJob }) => {
       </div>
 
       {/* Jobs Table */}
-      <div className="card" style={{ padding: 0, overflow: 'hidden', flex: 1 }}>
+      <div className="hidden md:block card" style={{ padding: 0, overflow: 'hidden', flex: 1 }}>
         <table className="ktech-table">
           <thead>
             <tr>
@@ -290,6 +290,72 @@ export const JobList: React.FC<JobListProps> = ({ onSelectJob, onNewJob }) => {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile Job Cards View (Native Mobile App Experience) */}
+      <div className="md:hidden flex flex-col gap-2.5">
+        {(jobs || []).length === 0 ? (
+          <div className="card p-6 text-center text-sm text-[#676767] dark:text-[#a0a0a0]">
+            {isLoading ? 'Loading service jobs...' : 'No service jobs matching the selected criteria.'}
+          </div>
+        ) : (
+          (jobs || []).map((job) => (
+            <div
+              key={job.id}
+              onClick={() => onSelectJob(job.id)}
+              className="card card-interactive p-3.5 flex flex-col gap-2 cursor-pointer active:scale-98 transition-all"
+              style={{ minHeight: '44px' }}
+            >
+              {/* Header: Job # + Badges */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono font-bold text-sm text-[#10a37f]">
+                  {job.jobNumber}
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className={`badge ${getStatusBadge(job.currentStatus)} text-[10px]`}>
+                    {job.currentStatus.replace(/_/g, ' ')}
+                  </span>
+                  {(job.priority === 'URGENT' || job.priority === 'CRITICAL') && (
+                    <span className="badge badge-danger text-[10px]">
+                      {job.priority}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Customer & Equipment */}
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-semibold text-xs text-[#0d0d0d] dark:text-[#ececec] truncate">
+                    {job.customerName}
+                  </div>
+                  <div className="text-[11px] text-[#676767] dark:text-[#a0a0a0] truncate mt-0.5">
+                    <span className="font-medium text-[#10a37f] mr-1">[{job.equipmentType}]</span>
+                    {job.deviceBrand} {job.deviceModel}
+                  </div>
+                </div>
+                <div className="text-[10px] text-right text-[#676767] dark:text-[#a0a0a0] font-mono shrink-0">
+                  {new Date(job.createdAt).toLocaleDateString()}
+                </div>
+              </div>
+
+              {/* Issue Description */}
+              {job.reportedIssue && (
+                <div className="text-[11.5px] text-[#4b5563] dark:text-[#b4b4b4] line-clamp-2 bg-black/5 dark:bg-white/5 rounded-md px-2 py-1">
+                  {job.reportedIssue}
+                </div>
+              )}
+
+              {/* Footer info: Tech & Call to Action */}
+              <div className="flex items-center justify-between text-[10.5px] text-[#676767] dark:text-[#a0a0a0] pt-1 border-t border-black/5 dark:border-white/5">
+                <span>Tech: <strong className="text-[#0d0d0d] dark:text-[#ececec]">{job.technicianName || 'Unassigned'}</strong></span>
+                <span className="text-[#10a37f] font-semibold flex items-center gap-0.5">
+                  View Job &rarr;
+                </span>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

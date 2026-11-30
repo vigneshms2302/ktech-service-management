@@ -16,6 +16,7 @@ import {
   Monitor,
   Download,
   Store,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.tsx';
@@ -46,6 +47,7 @@ interface SidebarProps {
   onNewJob?: () => void;
   onSelectJob?: (jobId: string) => void;
   isOpen?: boolean;
+  onClose?: () => void;
 }
 
 interface SidebarNavItem {
@@ -71,6 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNewJob,
   onSelectJob,
   isOpen = true,
+  onClose,
 }) => {
   const { currentUser, hasPermission } = useAuth();
   const { shopSettings } = useShop();
@@ -172,17 +175,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   if (!isOpen) return null;
 
+  const handleTabSelect = (tab: NavTabId) => {
+    onSelectTab(tab);
+    if (onClose) onClose();
+  };
+
+  const handleJobSelect = (jobId: string) => {
+    if (onSelectJob) onSelectJob(jobId);
+    onSelectTab('jobs');
+    if (onClose) onClose();
+  };
+
+  const handleNewJob = () => {
+    if (onNewJob) onNewJob();
+    if (onClose) onClose();
+  };
+
   return (
     <>
-      <aside className="w-[260px] h-full bg-[#f9f9f9] dark:bg-[#171717] border-r border-[#e5e5e5] dark:border-[#2f2f2f] flex flex-col shrink-0 select-none transition-colors duration-200">
-        {/* Brand Header: K-Connect Product Brand + Tenant Shop Workspace */}
+      {/* Mobile Drawer Backdrop */}
+      <div
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 md:hidden transition-opacity"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      <aside className="fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw] h-full bg-[#f9f9f9] dark:bg-[#171717] border-r border-[#e5e5e5] dark:border-[#2f2f2f] flex flex-col shrink-0 select-none shadow-2xl md:shadow-none md:static md:w-[260px] md:z-auto transition-transform duration-200">
+        {/* Brand Header: K-Connect Product Brand + Close Button on Mobile */}
         <div className="p-3.5 pb-2 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => onSelectTab('dashboard')}
-            className="flex items-center justify-between gap-2 overflow-hidden text-left bg-transparent border-none p-0 cursor-pointer group"
-          >
-            <div className="flex items-center gap-2.5 overflow-hidden">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => handleTabSelect('dashboard')}
+              className="flex items-center gap-2.5 overflow-hidden text-left bg-transparent border-none p-0 cursor-pointer group"
+            >
               <div className="w-8 h-8 rounded-lg bg-[#0d0d0d] flex items-center justify-center shrink-0 overflow-hidden border border-[#e5e5e5] dark:border-[#2f2f2f] shadow-sm">
                 <img
                   src={typeof window !== 'undefined' && window.location.protocol === 'file:' ? './icon.svg' : '/icon.svg'}
@@ -203,13 +229,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   Repair Laboratory
                 </div>
               </div>
-            </div>
-          </button>
+            </button>
+
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close navigation drawer"
+                className="md:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                style={{ minWidth: '40px', minHeight: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
 
           {/* Active Tenant Shop Workspace */}
           <button
             type="button"
-            onClick={() => onSelectTab('settings')}
+            onClick={() => handleTabSelect('settings')}
             title="Shop Profile & Branding Settings"
             className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#212121] border border-[#e5e5e5] dark:border-[#2f2f2f] hover:border-[#10a37f]/50 transition-colors cursor-pointer text-left"
           >
@@ -227,8 +265,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="px-3 py-2">
           <button
             type="button"
-            onClick={onNewJob}
+            onClick={handleNewJob}
             className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-[#e5e5e5] dark:border-[#2f2f2f] bg-white dark:bg-[#212121] hover:bg-gray-200 dark:hover:bg-[#282828] text-sm font-medium text-[#0d0d0d] dark:text-[#ececec] transition-colors cursor-pointer shadow-none"
+            style={{ minHeight: '44px' }}
           >
             <div className="flex items-center gap-2">
               <Plus size={16} className="text-[#0d0d0d] dark:text-white" />
@@ -240,7 +279,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        {/* Navigation items as simple text-only links with hover:bg-gray-200 */}
+        {/* Navigation items with mobile touch targets */}
         <div className="flex-1 overflow-y-auto px-2 py-1 flex flex-col gap-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -252,20 +291,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  if (isAllowed) onSelectTab(item.id);
+                  if (isAllowed) handleTabSelect(item.id);
                 }}
                 disabled={!isAllowed}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm text-left transition-colors cursor-pointer ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left transition-colors cursor-pointer ${
                   !isAllowed ? 'opacity-40 cursor-not-allowed' : ''
                 } ${
                   isActive
-                    ? 'bg-gray-200 dark:bg-[#212121] font-medium text-[#0d0d0d] dark:text-white'
+                    ? 'bg-gray-200 dark:bg-[#212121] font-semibold text-[#0d0d0d] dark:text-white'
                     : 'text-[#0d0d0d] dark:text-[#ececec] hover:bg-gray-200 dark:hover:bg-[#212121] font-normal'
                 }`}
+                style={{ minHeight: '44px' }}
               >
                 <Icon
-                  size={16}
-                  className={isActive ? 'text-[#0d0d0d] dark:text-white' : 'text-[#676767] dark:text-[#b4b4b4]'}
+                  size={17}
+                  className={isActive ? 'text-[#10a37f]' : 'text-[#676767] dark:text-[#b4b4b4]'}
                 />
                 <span className="flex-1 truncate">{item.label}</span>
                 {item.badge && (
@@ -288,13 +328,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     key={job.id}
                     type="button"
-                    onClick={() => {
-                      if (onSelectJob) {
-                        onSelectJob(job.id);
-                      }
-                      onSelectTab('jobs');
-                    }}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-left text-xs text-[#676767] dark:text-[#b4b4b4] hover:text-[#0d0d0d] dark:hover:text-white hover:bg-gray-200 dark:hover:bg-[#212121] transition-colors cursor-pointer truncate"
+                    onClick={() => handleJobSelect(job.id)}
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-left text-xs text-[#676767] dark:text-[#b4b4b4] hover:text-[#0d0d0d] dark:hover:text-white hover:bg-gray-200 dark:hover:bg-[#212121] transition-colors cursor-pointer truncate"
+                    style={{ minHeight: '38px' }}
                   >
                     <Clock size={12} className="shrink-0 text-[#676767] dark:text-[#b4b4b4]" />
                     <span className="truncate">

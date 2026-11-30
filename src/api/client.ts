@@ -461,7 +461,7 @@ export const saasApi = {
       return res;
     },
 
-    update: async (params: { customerId?: string; id?: string; data?: any; [key: string]: any }) => {
+    update: async (params: { customerId?: string; id?: string; data?: any;[key: string]: any }) => {
       const customerId = params.customerId || params.id;
       const data = params.data ? { ...params.data } : { ...params };
       delete data.customerId;
@@ -472,7 +472,7 @@ export const saasApi = {
       });
     },
 
-        search: async (params: { query?: string; search?: string; limit?: number }) => {
+    search: async (params: { query?: string; search?: string; limit?: number }) => {
       const q = new URLSearchParams();
       const queryStr = params.query || params.search || '';
       if (queryStr) q.append('search', queryStr);
@@ -483,8 +483,8 @@ export const saasApi = {
         const rawList = Array.isArray(res.data)
           ? res.data
           : Array.isArray(res.data.customers)
-          ? res.data.customers
-          : [];
+            ? res.data.customers
+            : [];
         return { success: true, data: rawList };
       }
       return res;
@@ -1261,7 +1261,7 @@ export const saasApi = {
     },
     downloadUpdate: async () => ({ success: true }),
     quitAndInstall: async () => ({ success: true }),
-    onStatusChange: (_callback: (status: any) => void) => () => {},
+    onStatusChange: (_callback: (status: any) => void) => () => { },
   },
 };
 

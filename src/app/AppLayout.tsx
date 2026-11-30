@@ -19,6 +19,7 @@ import { GlobalSearchModal } from '../components/search/GlobalSearchModal.tsx';
 import { LoginModal } from '../components/auth/LoginModal.tsx';
 import { PinModal } from '../components/auth/PinModal.tsx';
 import { ShopSettingsModal } from '../components/settings/ShopSettingsModal.tsx';
+import { MobileBottomNav } from '../components/layout/MobileBottomNav.tsx';
 import { saasApi } from '../api/client.ts';
 import { Sparkles, AlertTriangle, ArrowRight, Clock, ArrowUp, Plus } from 'lucide-react';
 
@@ -70,7 +71,12 @@ export const AppLayout: React.FC = () => {
   const [searchInitialQuery, setSearchInitialQuery] = useState('');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [licenseError, setLicenseError] = useState<string | null>(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth >= 768;
+    }
+    return true;
+  });
   const [quickInputValue, setQuickInputValue] = useState('');
 
   // Subscription Status Banner State
@@ -173,6 +179,9 @@ export const AppLayout: React.FC = () => {
     setSelectedJobId(null);
     setIsNewJobWizardOpen(false);
     setActiveTab(tab);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setIsSidebarOpen(false);
+    }
     navigate(`/app/${tab}`);
   };
 
@@ -375,7 +384,7 @@ export const AppLayout: React.FC = () => {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-white dark:bg-[#212121] text-[#0d0d0d] dark:text-[#ececec] transition-colors duration-200">
-      {/* Sidebar Navigation */}
+      {/* Sidebar Navigation (Collapsible on Desktop, Modal Drawer on Mobile) */}
       <Sidebar
         isOpen={isSidebarOpen}
         activeTab={activeTab}
@@ -389,6 +398,7 @@ export const AppLayout: React.FC = () => {
           navigate('/app/jobs');
         }}
         onSelectTab={handleSelectTab}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
       {/* Main App Workspace */}
@@ -458,15 +468,15 @@ export const AppLayout: React.FC = () => {
         />
 
         <main className="flex-1 overflow-hidden bg-white dark:bg-[#212121] flex flex-col relative transition-colors duration-200">
-          {/* Main Content Area */}
-          <div className="flex-1 overflow-y-auto w-full flex flex-col items-center px-4 sm:px-6 py-5">
+          {/* Main Content Area: Responsive padding with room for mobile bottom nav */}
+          <div className="flex-1 overflow-y-auto w-full flex flex-col items-center px-3 sm:px-6 pt-3 sm:pt-5 pb-24 md:pb-6">
             <div className="w-full max-w-6xl flex-1 flex flex-col">
               {renderContent()}
             </div>
           </div>
 
-          {/* ChatGPT Floating Input / Quick-Action Bar */}
-          <div className="w-full pointer-events-none sticky bottom-0 left-0 pb-3 px-4 bg-gradient-to-t from-white via-white/90 dark:from-[#212121] dark:via-[#212121]/90 to-transparent pt-3 z-30">
+          {/* ChatGPT Floating Input / Quick-Action Bar (Desktop & Tablet) */}
+          <div className="hidden md:block w-full pointer-events-none sticky bottom-0 left-0 pb-3 px-4 bg-gradient-to-t from-white via-white/90 dark:from-[#212121] dark:via-[#212121]/90 to-transparent pt-3 z-30">
             <div className="max-w-3xl mx-auto w-full pointer-events-auto">
               <form
                 onSubmit={(e) => {
@@ -517,6 +527,14 @@ export const AppLayout: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* Mobile Bottom Navigation Bar (Phone Screens) */}
+          <MobileBottomNav
+            activeTab={activeTab}
+            onSelectTab={handleSelectTab}
+            onNewJob={() => handleOpenNewJob()}
+            onOpenMenu={() => setIsSidebarOpen(true)}
+          />
         </main>
       </div>
 

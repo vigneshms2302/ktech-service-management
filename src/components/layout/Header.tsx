@@ -84,21 +84,20 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onToggleSidebar}
               title={isSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#676767] dark:text-[#b4b4b4] hover:bg-gray-100 dark:hover:bg-[#2f2f2f] hover:text-[#0d0d0d] dark:hover:text-white transition-colors cursor-pointer"
+              aria-label={isSidebarOpen ? 'Collapse navigation menu' : 'Expand navigation menu'}
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#676767] dark:text-[#b4b4b4] hover:bg-gray-100 dark:hover:bg-[#2f2f2f] hover:text-[#0d0d0d] dark:hover:text-white transition-colors cursor-pointer"
             >
-              <PanelLeft size={17} />
+              <PanelLeft size={18} />
             </button>
           )}
 
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5">
-              {!isSidebarOpen && (
-                <img
-                  src={typeof window !== 'undefined' && window.location.protocol === 'file:' ? './icon.svg' : '/icon.svg'}
-                  alt="K-Connect"
-                  className="w-6 h-6 rounded-md shrink-0"
-                />
-              )}
+              <img
+                src={typeof window !== 'undefined' && window.location.protocol === 'file:' ? './icon.svg' : '/icon.svg'}
+                alt="K-Connect"
+                className="w-6 h-6 rounded-md shrink-0"
+              />
               <span className="text-sm font-bold text-[#0d0d0d] dark:text-white tracking-tight">
                 K-Connect
               </span>
@@ -107,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
             {(currentUser?.shopName || shopSettings.shopName) && (
               <>
                 <span className="text-gray-300 dark:text-gray-600 text-sm font-light hidden sm:inline">/</span>
-                <span className="text-sm font-medium text-[#4b5563] dark:text-[#b4b4b4] tracking-tight max-w-[160px] truncate hidden sm:inline">
+                <span className="text-sm font-medium text-[#4b5563] dark:text-[#b4b4b4] tracking-tight max-w-[140px] truncate hidden sm:inline">
                   {currentUser?.shopName || shopSettings.shopName}
                 </span>
               </>
@@ -120,10 +119,21 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* CENTER: Minimalist Search / Quick Action */}
-        <div className="flex-1 max-w-md mx-3">
+        <div className="flex-1 max-w-md mx-2 sm:mx-3 flex justify-end sm:justify-start">
+          {/* Mobile Icon Button */}
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Search jobs, customers, invoices"
+            className="sm:hidden w-9 h-9 rounded-lg flex items-center justify-center text-[#676767] dark:text-[#b4b4b4] hover:bg-gray-100 dark:hover:bg-[#282828] hover:text-[#0d0d0d] dark:hover:text-white transition-colors cursor-pointer"
+          >
+            <Search size={18} />
+          </button>
+
+          {/* Desktop Search Bar */}
           <div
             onClick={onOpenSearch}
-            className="flex items-center gap-2 bg-white dark:bg-[#282828] border border-[#e5e5e5] dark:border-[#2f2f2f] hover:border-gray-400 dark:hover:border-gray-500 rounded-xl px-3 py-1.5 cursor-pointer transition-colors shadow-none"
+            className="hidden sm:flex w-full items-center gap-2 bg-white dark:bg-[#282828] border border-[#e5e5e5] dark:border-[#2f2f2f] hover:border-gray-400 dark:hover:border-gray-500 rounded-xl px-3 py-1.5 cursor-pointer transition-colors shadow-none"
           >
             <Search size={14} className="text-[#676767] dark:text-[#b4b4b4]" />
             <span className="flex-1 text-xs text-[#676767] dark:text-[#b4b4b4] truncate font-normal">
@@ -136,42 +146,42 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* RIGHT: Actions */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* New Job Button: ChatGPT Solid Button */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* New Job Button: Desktop only (on mobile, available in bottom nav) */}
           {onNewJob && (
             <button
               type="button"
               onClick={onNewJob}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0d0d0d] text-white hover:bg-[#262626] dark:bg-[#ececec] dark:text-[#0d0d0d] dark:hover:bg-white text-xs font-medium transition-colors shadow-none cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0d0d0d] text-white hover:bg-[#262626] dark:bg-[#ececec] dark:text-[#0d0d0d] dark:hover:bg-white text-xs font-medium transition-colors shadow-none cursor-pointer"
             >
               <Plus size={14} />
               <span>New Job</span>
             </button>
           )}
 
-          {/* Desktop App Download Button (Visible in Web browser) */}
+          {/* Desktop App Download Button (Visible in Web browser on medium+ screens) */}
           {!isDesktop ? (
             <button
               type="button"
               onClick={() => setIsDownloadOpen(true)}
               title="Download Windows Desktop App (.exe)"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#e5e5e5] dark:border-[#2f2f2f] hover:bg-emerald-50 dark:hover:bg-emerald-950/20 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:border-emerald-500/40 transition-colors cursor-pointer"
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#e5e5e5] dark:border-[#2f2f2f] hover:bg-emerald-50 dark:hover:bg-emerald-950/20 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:border-emerald-500/40 transition-colors cursor-pointer"
             >
               <Monitor size={13} />
-              <span className="hidden sm:inline">Desktop App</span>
+              <span>Desktop App</span>
               <Download size={12} className="opacity-70" />
             </button>
           ) : (
-            <span className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+            <span className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
               <Monitor size={12} /> Desktop v1.2
             </span>
           )}
 
-          {/* Upgrade Ghost Button */}
+          {/* Upgrade Ghost Button (Desktop only) */}
           <button
             type="button"
             onClick={() => setIsPricingOpen(true)}
-            className="px-2.5 py-1.5 rounded-lg border border-[#e5e5e5] dark:border-[#2f2f2f] hover:bg-gray-100 dark:hover:bg-[#282828] text-xs font-medium text-[#676767] dark:text-[#b4b4b4] hover:text-[#0d0d0d] dark:hover:text-white transition-colors cursor-pointer"
+            className="hidden md:inline-flex px-2.5 py-1.5 rounded-lg border border-[#e5e5e5] dark:border-[#2f2f2f] hover:bg-gray-100 dark:hover:bg-[#282828] text-xs font-medium text-[#676767] dark:text-[#b4b4b4] hover:text-[#0d0d0d] dark:hover:text-white transition-colors cursor-pointer"
           >
             Upgrade
           </button>
@@ -181,22 +191,24 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={toggleTheme}
             title="Toggle theme"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#676767] dark:text-[#b4b4b4] hover:bg-gray-100 dark:hover:bg-[#282828] hover:text-[#0d0d0d] dark:hover:text-white transition-colors cursor-pointer"
+            aria-label="Toggle dark/light theme"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-[#676767] dark:text-[#b4b4b4] hover:bg-gray-100 dark:hover:bg-[#282828] hover:text-[#0d0d0d] dark:hover:text-white transition-colors cursor-pointer"
           >
-            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           {/* User Avatar + Dropdown */}
-          <div ref={userDropdownRef} className="relative ml-1">
+          <div ref={userDropdownRef} className="relative ml-0.5 sm:ml-1">
             <button
               type="button"
               onClick={() => setShowUserDropdown(!showUserDropdown)}
-              className="flex items-center gap-1.5 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-[#282828] transition-colors cursor-pointer"
+              aria-label="User account menu"
+              className="flex items-center gap-1 p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-[#282828] transition-colors cursor-pointer"
             >
-              <div className="w-7 h-7 rounded-full bg-[#0d0d0d] dark:bg-white text-white dark:text-[#0d0d0d] flex items-center justify-center font-semibold text-xs shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#0d0d0d] dark:bg-white text-white dark:text-[#0d0d0d] flex items-center justify-center font-semibold text-xs shrink-0 shadow-sm">
                 {initials}
               </div>
-              <ChevronDown size={12} className="text-[#676767] dark:text-[#b4b4b4]" />
+              <ChevronDown size={12} className="text-[#676767] dark:text-[#b4b4b4] hidden sm:block" />
             </button>
 
             {/* Dropdown Menu */}
