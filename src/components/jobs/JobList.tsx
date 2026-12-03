@@ -76,83 +76,88 @@ export const JobList: React.FC<JobListProps> = ({ onSelectJob, onNewJob }) => {
   return (
     <div className="w-full flex flex-col pb-6">
       {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '16px',
-          paddingBottom: '14px',
-          borderBottom: '1px solid var(--border-color)',
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: '18px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Wrench size={20} color="var(--brand-primary)" />
-            <span>Service Jobs Management</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3.5 border-b border-[var(--border-color)]">
+        <div className="min-w-0">
+          <h1 className="text-base sm:text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+            <Wrench size={20} color="var(--brand-primary)" className="shrink-0" />
+            <span className="truncate">Service Jobs Management</span>
           </h1>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate sm:whitespace-normal">
             Live intake queue, inspection status, priority tracking, and repair dispatch
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
-            className="btn btn-secondary"
+            className="btn btn-secondary flex-1 sm:flex-initial justify-center"
             onClick={() => fetchJobs(search, statusFilter, priorityFilter)}
             disabled={isLoading}
+            style={{ minHeight: '38px' }}
           >
             <RefreshCw size={13} className={isLoading ? 'animate-spin' : ''} />
             <span>Refresh</span>
           </button>
           <button
-            className="btn btn-primary"
+            className="btn btn-primary flex-1 sm:flex-initial justify-center"
             onClick={onNewJob}
+            style={{ minHeight: '38px' }}
           >
             <Plus size={14} />
-            <span>New Service Job (Intake)</span>
+            <span className="sm:inline hidden">New Service Job (Intake)</span>
+            <span className="sm:hidden inline">New Job</span>
           </button>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap' }}>
-        {/* Search */}
-        <div
-          className="search-box"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '6px',
-            padding: '6px 12px',
-            minWidth: 'min(100%, 240px)',
-            flex: 1,
-          }}
-        >
-          <Search size={14} color="var(--text-dim)" />
-          <input
-            type="text"
-            className="search-input"
-            value={search}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search Job ID, customer, phone, serial #..."
-            style={{ border: 'none', background: 'transparent', padding: 0, outline: 'none', boxShadow: 'none', width: '100%' }}
-          />
-          {search && (
-            <button
-              onClick={() => handleSearchChange('')}
-              style={{ background: 'transparent', border: 'none', color: 'var(--text-dim)', cursor: 'pointer' }}
+      <div className="flex flex-col gap-2.5 mb-4">
+        {/* Top row: Search + Priority */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
+          {/* Search */}
+          <div
+            className="search-box flex items-center gap-2 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-md px-3 py-1.5 flex-1 min-w-0"
+            style={{ minHeight: '38px' }}
+          >
+            <Search size={14} color="var(--text-dim)" className="shrink-0" />
+            <input
+              type="text"
+              className="search-input bg-transparent border-none p-0 outline-none w-full text-xs text-[var(--text-main)]"
+              value={search}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Search Job ID, customer, phone, serial #..."
+            />
+            {search && (
+              <button
+                onClick={() => handleSearchChange('')}
+                className="bg-transparent border-none text-[var(--text-dim)] cursor-pointer text-xs"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* Priority Filter */}
+          <div className="flex items-center justify-between sm:justify-start gap-2 text-xs text-[var(--text-muted)] bg-[var(--bg-surface)] sm:bg-transparent px-3 py-1 sm:p-0 rounded-md border sm:border-0 border-[var(--border-color)]" style={{ minHeight: '38px' }}>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Filter size={12} />
+              <span>Priority:</span>
+            </div>
+            <select
+              className="input-field text-xs py-1 px-2 rounded border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-main)]"
+              value={priorityFilter}
+              onChange={(e) => setPriorityFilter(e.target.value)}
             >
-              ✕
-            </button>
-          )}
+              <option value="ALL">All Priorities</option>
+              <option value="NORMAL">Normal</option>
+              <option value="URGENT">Urgent</option>
+              <option value="CRITICAL">Critical</option>
+              <option value="LOW">Low</option>
+            </select>
+          </div>
         </div>
 
-        {/* Status Filter Pills */}
-        <div style={{ display: 'flex', gap: '4px', backgroundColor: 'var(--bg-surface)', padding: '3px', borderRadius: '6px', border: '1px solid var(--border-color)', flexWrap: 'wrap' }}>
+        {/* Status Filter Pills (Horizontal Touch Scroller) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 w-full flex-nowrap" style={{ WebkitOverflowScrolling: 'touch' }}>
           {[
             { key: 'ALL', label: 'All Jobs' },
             { key: 'RECEIVED', label: 'Intake' },
@@ -165,39 +170,16 @@ export const JobList: React.FC<JobListProps> = ({ onSelectJob, onNewJob }) => {
             <button
               key={st.key}
               onClick={() => setStatusFilter(st.key)}
-              style={{
-                padding: '4px 10px',
-                borderRadius: '4px',
-                border: 'none',
-                backgroundColor: statusFilter === st.key ? 'var(--brand-primary)' : 'transparent',
-                color: statusFilter === st.key ? '#ffffff' : 'var(--text-muted)',
-                fontSize: '11px',
-                fontWeight: statusFilter === st.key ? 700 : 500,
-                cursor: 'pointer',
-                transition: 'all 0.12s ease',
-              }}
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                statusFilter === st.key
+                  ? 'bg-[var(--brand-primary)] text-white font-bold shadow-sm'
+                  : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] border border-[var(--border-color)]'
+              }`}
+              style={{ minHeight: '32px' }}
             >
               {st.label}
             </button>
           ))}
-        </div>
-
-        {/* Priority Filter */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--text-muted)' }}>
-          <Filter size={12} />
-          <span>Priority:</span>
-          <select
-            className="input-field"
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            style={{ padding: '4px 8px', fontSize: '11px', width: 'auto' }}
-          >
-            <option value="ALL">All Priorities</option>
-            <option value="NORMAL">Normal</option>
-            <option value="URGENT">Urgent</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="LOW">Low</option>
-          </select>
         </div>
       </div>
 

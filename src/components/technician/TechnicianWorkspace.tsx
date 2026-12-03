@@ -245,69 +245,35 @@ export const TechnicianWorkspace: React.FC<TechnicianWorkspaceProps> = ({ onOpen
   ];
 
   return (
-    <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', height: '100%', overflowY: 'auto' }}>
+    <div className="w-full flex flex-col gap-4 pb-6">
       {/* Workspace Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '8px',
-              backgroundColor: 'rgba(59, 130, 246, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--brand-primary)',
-            }}
-          >
-            <Wrench size={22} />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-blue-500/15 flex items-center justify-center text-[var(--brand-primary)] shrink-0">
+            <Wrench size={20} />
           </div>
-          <div>
-            <h1 style={{ fontSize: '20px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold m-0 text-[var(--text-main)] truncate">
               Technician Workstation
             </h1>
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              Inspection, diagnostic triage, hardware repair log & parts workbench
+            <div className="text-xs text-[var(--text-muted)] truncate">
+              Inspection, diagnostics & parts workbench
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
           <button
             onClick={fetchWorkspaceData}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 12px',
-              borderRadius: '6px',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-color)',
-              color: 'var(--text-main)',
-              fontSize: '12px',
-              cursor: 'pointer',
-            }}
+            className="btn btn-secondary flex-1 sm:flex-initial justify-center text-xs"
+            style={{ minHeight: '36px' }}
           >
-            <RefreshCw size={14} className={loading ? 'spin' : ''} />
-            Refresh
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+            <span>Refresh</span>
           </button>
-          <div
-            style={{
-              padding: '6px 12px',
-              borderRadius: '6px',
-              backgroundColor: 'rgba(59, 130, 246, 0.1)',
-              border: '1px solid rgba(59, 130, 246, 0.25)',
-              color: 'var(--brand-primary)',
-              fontSize: '12px',
-              fontWeight: 600,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <User size={14} />
-            {currentUser?.fullName || 'Technician'} ({currentUser?.roleName})
+          <div className="px-3 py-1.5 rounded-md bg-blue-500/10 border border-blue-500/25 text-[var(--brand-primary)] text-xs font-semibold flex items-center gap-1.5 flex-1 sm:flex-initial justify-center truncate" style={{ minHeight: '36px' }}>
+            <User size={14} className="shrink-0" />
+            <span className="truncate">{currentUser?.fullName || 'Tech'}</span>
           </div>
         </div>
       </div>

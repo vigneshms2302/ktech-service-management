@@ -341,28 +341,19 @@ export const NewJobWizard: React.FC<NewJobWizardProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflowY: 'auto', padding: '20px' }}>
       {/* Wizard Header & Stepper */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '20px',
-          paddingBottom: '16px',
-          borderBottom: '1px solid var(--border-color)',
-        }}
-      >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-[var(--border-color)]">
         <div>
-          <h1 style={{ fontSize: '18px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Wrench size={20} color="var(--brand-primary)" />
-            <span>New Service Job Admission (Reception Intake)</span>
+          <h1 className="text-base sm:text-lg font-bold flex items-center gap-2 text-[var(--text-main)]">
+            <Wrench size={20} color="var(--brand-primary)" className="shrink-0" />
+            <span>New Service Job Admission</span>
           </h1>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Customer → Equipment → Admission Checklist → Review & Job ID
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            Customer → Equipment → Admission Checklist → Review
           </p>
         </div>
 
         {/* Step Indicators */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap w-full sm:w-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
           {[
             { num: 1, label: 'Customer' },
             { num: 2, label: 'Equipment' },
@@ -371,17 +362,13 @@ export const NewJobWizard: React.FC<NewJobWizardProps> = ({
           ].map((s) => (
             <div
               key={s.num}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 10px',
-                borderRadius: '6px',
-                backgroundColor: step === s.num ? 'var(--brand-primary)' : step > s.num ? 'var(--bg-surface-active)' : 'transparent',
-                color: step === s.num ? '#ffffff' : step > s.num ? 'var(--color-success)' : 'var(--text-dim)',
-                fontSize: '11px',
-                fontWeight: 600,
-              }}
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold shrink-0 whitespace-nowrap transition-all ${
+                step === s.num
+                  ? 'bg-[var(--brand-primary)] text-white shadow-sm'
+                  : step > s.num
+                  ? 'bg-[var(--bg-surface-active)] text-[var(--color-success)]'
+                  : 'text-[var(--text-dim)] bg-[var(--bg-surface)]'
+              }`}
             >
               <span>{s.num}. {s.label}</span>
               {step > s.num && <CheckCircle2 size={12} />}
@@ -417,35 +404,26 @@ export const NewJobWizard: React.FC<NewJobWizardProps> = ({
               Always search by phone number first to prevent creating duplicate customer profiles.
             </p>
 
-            <div style={{ display: 'flex', gap: '10px', marginBottom: '16px' }}>
+            <div className="flex flex-col sm:flex-row gap-2.5 mb-4 w-full">
               <div
-                className="search-box"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  backgroundColor: 'var(--bg-app)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '6px',
-                  padding: '8px 12px',
-                  flex: 1,
-                }}
+                className="search-box flex items-center gap-2 bg-[var(--bg-app)] border border-[var(--border-color)] rounded-md px-3 py-2 flex-1"
+                style={{ minHeight: '38px' }}
               >
-                <Search size={16} color="var(--text-dim)" />
+                <Search size={16} color="var(--text-dim)" className="shrink-0" />
                 <input
                   type="text"
-                  className="search-input"
+                  className="search-input bg-transparent border-none p-0 outline-none w-full text-xs text-[var(--text-main)]"
                   value={customerSearch}
                   onChange={(e) => handleCustomerSearch(e.target.value)}
                   placeholder="Type 10-digit mobile number or customer name..."
                   autoFocus
-                  style={{ border: 'none', background: 'transparent', padding: 0, outline: 'none', boxShadow: 'none', width: '100%' }}
                 />
               </div>
 
               <button
-                className="btn btn-primary"
+                className="btn btn-primary w-full sm:w-auto justify-center"
                 onClick={() => setIsCustomerModalOpen(true)}
+                style={{ minHeight: '38px' }}
               >
                 <Plus size={14} />
                 <span>New Customer</span>

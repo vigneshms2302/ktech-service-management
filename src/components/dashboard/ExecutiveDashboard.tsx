@@ -141,40 +141,40 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     <div className="w-full flex flex-col gap-5 pb-6">
       {/* 1. ChatGPT Style Greeting & Prompt Cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#10a37f', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-xs font-bold text-[#10a37f] uppercase tracking-wider">
                 K-Connect • Operational Command
               </span>
             </div>
-            <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.5px', margin: 0 }}>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)] tracking-tight m-0 truncate">
               {shopSettings.shopName ? `${shopSettings.shopName} Dashboard` : 'K-Connect Operations Hub'}
             </h1>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              Multi-workstation cloud sync active • Real-time repair pipelines & financial telemetry
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5 truncate sm:whitespace-normal">
+              Multi-workstation cloud sync active • Real-time repair pipelines
             </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
-              className="btn btn-secondary"
+              className="btn btn-secondary flex-1 sm:flex-initial justify-center rounded-full"
               onClick={fetchDashboardData}
               disabled={isLoading}
-              style={{ padding: '8px 14px', borderRadius: '9999px' }}
+              style={{ minHeight: '38px', padding: '8px 16px' }}
             >
               <RefreshCw size={13} className={isLoading ? 'animate-spin' : ''} />
               <span>Sync Cloud</span>
             </button>
 
             <button
-              className="btn btn-primary"
+              className="btn btn-primary flex-1 sm:flex-initial justify-center rounded-full"
               onClick={onNewJob}
               style={{
+                minHeight: '38px',
                 padding: '8px 18px',
                 fontSize: '13px',
                 fontWeight: 600,
-                borderRadius: '9999px',
                 boxShadow: '0 4px 14px rgba(16, 163, 127, 0.35)',
               }}
             >

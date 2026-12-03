@@ -304,53 +304,56 @@ export const InventoryWorkspace: React.FC = () => {
   return (
     <div className="w-full flex flex-col gap-4 pb-6">
       {/* Top Metrics Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
-        <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Active SKUs</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
-            {metrics.totalItems} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>({metrics.totalUnits} units)</span>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="text-[10px] text-[var(--text-dim)] font-semibold uppercase tracking-wider">Active SKUs</div>
+          <div className="text-lg sm:text-xl font-extrabold text-[var(--text-main)] mt-1">
+            {metrics.totalItems} <span className="text-[11px] font-normal text-[var(--text-muted)]">({metrics.totalUnits} pcs)</span>
           </div>
         </div>
 
-        <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Stock Valuation (Cost)</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-success)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
-            ₹{metrics.totalValuation.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+        <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="text-[10px] text-[var(--text-dim)] font-semibold uppercase tracking-wider">Stock Valuation</div>
+          <div className="text-lg sm:text-xl font-extrabold text-[var(--color-success)] mt-1 font-mono">
+            ₹{metrics.totalValuation.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
           </div>
         </div>
 
         <div
           onClick={() => setLowStockOnly(!lowStockOnly)}
-          style={{
-            padding: '12px 14px',
-            borderRadius: '8px',
-            backgroundColor: metrics.lowStockCount > 0 ? 'rgba(239, 68, 68, 0.1)' : 'var(--bg-card)',
-            border: metrics.lowStockCount > 0 ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid var(--border-color)',
-            cursor: 'pointer',
-          }}
+          className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+            metrics.lowStockCount > 0
+              ? 'bg-red-500/10 border-red-500/40'
+              : 'bg-[var(--bg-card)] border-[var(--border-color)]'
+          }`}
         >
-          <div style={{ fontSize: '11px', color: metrics.lowStockCount > 0 ? '#f87171' : 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <AlertTriangle size={12} /> Low Stock Warnings
+          <div className={`text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 ${
+            metrics.lowStockCount > 0 ? 'text-red-400' : 'text-[var(--text-dim)]'
+          }`}>
+            <AlertTriangle size={12} /> Low Stock Alert
           </div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: metrics.lowStockCount > 0 ? '#f87171' : 'var(--text-main)', marginTop: '4px' }}>
-            {metrics.lowStockCount} <span style={{ fontSize: '11px', fontWeight: 500 }}>{lowStockOnly ? '(Filtered)' : '(Click to filter)'}</span>
+          <div className={`text-lg sm:text-xl font-extrabold mt-1 ${
+            metrics.lowStockCount > 0 ? 'text-red-400' : 'text-[var(--text-main)]'
+          }`}>
+            {metrics.lowStockCount} <span className="text-[10px] font-normal">{lowStockOnly ? '(Active)' : '(Tap)'}</span>
           </div>
         </div>
 
-        <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Salvaged Harvests</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: '#fb923c', marginTop: '4px' }}>
-            {metrics.salvagePartsCount} <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>harvested components</span>
+        <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="text-[10px] text-[var(--text-dim)] font-semibold uppercase tracking-wider">Salvaged Units</div>
+          <div className="text-lg sm:text-xl font-extrabold text-orange-400 mt-1">
+            {metrics.salvagePartsCount} <span className="text-[11px] font-normal text-[var(--text-muted)]">harvested</span>
           </div>
         </div>
       </div>
 
       {/* Sub Tabs Navigation */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', gap: '10px', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', gap: '6px' }}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[var(--border-color)] gap-2 pb-1">
+        {/* Horizontal Scrolling Tab List (Native App Behavior) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap w-full sm:w-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
           {[
             { id: 'items', label: 'Stock Master', icon: Boxes },
-            { id: 'salvage', label: 'Salvage & Dismantling Pipeline', icon: Wrench, badge: `${salvageList.length}` },
+            { id: 'salvage', label: 'Salvage Pipeline', icon: Wrench, badge: `${salvageList.length}` },
             { id: 'suppliers', label: 'Suppliers Directory', icon: Truck, badge: `${suppliers.length}` },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -359,36 +362,19 @@ export const InventoryWorkspace: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                style={{
-                  padding: '8px 16px',
-                  border: 'none',
-                  borderBottom: isActive ? '2px solid var(--brand-primary)' : '2px solid transparent',
-                  backgroundColor: isActive ? 'rgba(2, 132, 199, 0.1)' : 'transparent',
-                  borderRadius: '6px 6px 0 0',
-                  color: isActive ? 'var(--brand-primary)' : 'var(--text-muted)',
-                  fontWeight: isActive ? 700 : 500,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  transition: 'all 0.12s ease',
-                }}
+                className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-t-md text-xs font-semibold transition-all border-b-2 ${
+                  isActive
+                    ? 'border-[var(--brand-primary)] text-[var(--brand-primary)] bg-[var(--brand-primary)]/10'
+                    : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)]'
+                }`}
+                style={{ minHeight: '40px' }}
               >
-                <Icon size={14} color={isActive ? 'var(--brand-primary)' : 'var(--text-dim)'} />
+                <Icon size={14} className="shrink-0" />
                 <span>{tab.label}</span>
                 {tab.badge && (
-                  <span
-                    style={{
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      padding: '1px 6px',
-                      borderRadius: '10px',
-                      backgroundColor: isActive ? 'var(--brand-primary)' : 'var(--bg-surface)',
-                      color: isActive ? '#ffffff' : 'var(--text-dim)',
-                      border: isActive ? 'none' : '1px solid var(--border-color)',
-                    }}
-                  >
+                  <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+                    isActive ? 'bg-[var(--brand-primary)] text-white' : 'bg-[var(--bg-surface)] text-[var(--text-dim)] border border-[var(--border-color)]'
+                  }`}>
                     {tab.badge}
                   </span>
                 )}
@@ -398,46 +384,24 @@ export const InventoryWorkspace: React.FC = () => {
         </div>
 
         {/* Action Buttons */}
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           {activeTab === 'items' && (
             <button
               onClick={() => setShowAddModal(true)}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '6px',
-                backgroundColor: 'var(--brand-primary)',
-                color: '#ffffff',
-                border: 'none',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
+              className="btn btn-primary w-full sm:w-auto justify-center text-xs py-2 px-3.5"
+              style={{ minHeight: '38px' }}
             >
-              <Plus size={14} /> Add Stock Item
+              <Plus size={14} /> <span>Add Stock Item</span>
             </button>
           )}
 
           {activeTab === 'salvage' && (
             <button
               onClick={() => setShowSalvageIntakeModal(true)}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '6px',
-                backgroundColor: '#fb923c',
-                color: '#ffffff',
-                border: 'none',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
+              className="btn w-full sm:w-auto justify-center text-xs py-2 px-3.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold"
+              style={{ minHeight: '38px' }}
             >
-              <Plus size={14} /> Intake Salvage Device
+              <Plus size={14} /> <span>Intake Salvage Device</span>
             </button>
           )}
         </div>
@@ -445,73 +409,54 @@ export const InventoryWorkspace: React.FC = () => {
 
       {/* TAB 1: STOCK MASTER */}
       {activeTab === 'items' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div className="flex flex-col gap-2.5">
           {/* Filter Toolbar */}
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
-              <Search size={14} style={{ position: 'absolute', left: '10px', top: '9px', color: 'var(--text-dim)' }} />
+          <div className="flex flex-col sm:flex-row gap-2 w-full">
+            <div className="relative flex-1 min-w-0">
+              <Search size={14} className="absolute left-2.5 top-3 text-[var(--text-dim)]" />
               <input
                 type="text"
-                placeholder="Search SKU, component name, serial number..."
+                placeholder="Search SKU, component name, serial..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '7px 10px 7px 30px',
-                  borderRadius: '6px',
-                  backgroundColor: 'var(--bg-card)',
-                  border: '1px solid var(--border-color)',
-                  color: 'var(--text-main)',
-                  fontSize: '12px',
-                  outline: 'none',
-                  boxShadow: 'none',
-                }}
+                className="w-full pl-8 pr-3 py-2 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] text-xs outline-none"
+                style={{ minHeight: '38px' }}
               />
             </div>
 
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              style={{
-                padding: '7px 10px',
-                borderRadius: '6px',
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-main)',
-                fontSize: '12px',
-              }}
-            >
-              <option value="">All Categories</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.code})
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="flex-1 sm:flex-initial py-2 px-2.5 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] text-xs"
+                style={{ minHeight: '38px' }}
+              >
+                <option value="">All Categories</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.code})
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={selectedItemType}
-              onChange={(e) => setSelectedItemType(e.target.value)}
-              style={{
-                padding: '7px 10px',
-                borderRadius: '6px',
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-main)',
-                fontSize: '12px',
-              }}
-            >
-              <option value="">All Item Types</option>
-              <option value="NEW_SPARE_PART">New Spare Part</option>
-              <option value="USED_PART">Used Part</option>
-              <option value="SALVAGED_PART">Salvaged Component</option>
-              <option value="FINISHED_PRODUCT">Finished Product</option>
-              <option value="CONSUMABLE">Consumable / Thermal Paste</option>
-            </select>
+              <select
+                value={selectedItemType}
+                onChange={(e) => setSelectedItemType(e.target.value)}
+                className="flex-1 sm:flex-initial py-2 px-2.5 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] text-xs"
+                style={{ minHeight: '38px' }}
+              >
+                <option value="">All Item Types</option>
+                <option value="NEW_SPARE_PART">New Spare Part</option>
+                <option value="USED_PART">Used Part</option>
+                <option value="SALVAGED_PART">Salvaged Component</option>
+                <option value="FINISHED_PRODUCT">Finished Product</option>
+                <option value="CONSUMABLE">Consumable</option>
+              </select>
+            </div>
           </div>
 
-          {/* Inventory Table */}
-          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
+          {/* Desktop Inventory Table */}
+          <div className="hidden md:block" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-dim)', textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
@@ -614,13 +559,94 @@ export const InventoryWorkspace: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile Stock Cards */}
+          <div className="md:hidden flex flex-col gap-2.5">
+            {isLoading ? (
+              <div className="card p-6 text-center text-xs text-[var(--text-dim)]">
+                Loading inventory master...
+              </div>
+            ) : (items || []).length === 0 ? (
+              <div className="card p-6 text-center text-xs text-[var(--text-dim)]">
+                No inventory items found.
+              </div>
+            ) : (
+              (items || []).map((item) => (
+                <div
+                  key={item.id}
+                  className="card p-3.5 flex flex-col gap-2"
+                  style={{ minHeight: '44px' }}
+                >
+                  {/* Top: SKU & Badges */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-xs text-[var(--brand-primary)]">
+                      {item.sku}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className={`text-[10px] px-2 py-0.5 rounded font-semibold ${
+                        item.itemType === 'SALVAGED_PART'
+                          ? 'bg-orange-500/15 text-orange-400'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-color)]'
+                      }`}>
+                        {item.itemType.replace(/_/g, ' ')}
+                      </span>
+                      <span className={`font-mono text-xs font-bold px-2 py-0.5 rounded ${
+                        item.isLowStock
+                          ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                          : 'bg-green-500/15 text-green-500'
+                      }`}>
+                        {item.quantityOnHand} in stock {item.isLowStock ? '⚠️' : ''}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Item Name & Category */}
+                  <div>
+                    <div className="font-bold text-xs text-[var(--text-main)]">
+                      {item.name}
+                    </div>
+                    <div className="text-[11px] text-[var(--text-dim)] mt-0.5">
+                      {item.categoryName} {item.locationName ? `• Loc: ${item.locationName}` : ''}
+                    </div>
+                  </div>
+
+                  {/* Financials & Action */}
+                  <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border-color)]">
+                    <div className="flex items-center gap-3 text-xs font-mono">
+                      <div>
+                        <span className="text-[10px] text-[var(--text-dim)] block">Cost</span>
+                        <span className="text-[var(--text-muted)]">₹{item.costPrice.toFixed(2)}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-[var(--text-dim)] block">Selling</span>
+                        <span className="font-bold text-[var(--text-main)]">₹{item.sellingPrice.toFixed(2)}</span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setSelectedItemForAdjust(item);
+                        setAdjustDelta(1);
+                        setShowAdjustModal(true);
+                      }}
+                      className="btn btn-secondary text-xs py-1.5 px-3"
+                      style={{ minHeight: '36px' }}
+                    >
+                      Adjust Qty
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       )}
 
       {/* TAB 2: SALVAGE & DISMANTLING PIPELINE */}
       {activeTab === 'salvage' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
+        <div className="flex flex-col gap-2.5">
+          {/* Desktop Salvage Table */}
+          <div className="hidden md:block" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-dim)', textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
@@ -691,6 +717,53 @@ export const InventoryWorkspace: React.FC = () => {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Salvage Cards */}
+          <div className="md:hidden flex flex-col gap-2.5">
+            {salvageList.length === 0 ? (
+              <div className="card p-6 text-center text-xs text-[var(--text-dim)]">
+                No salvage devices in pipeline.
+              </div>
+            ) : (
+              salvageList.map((dev) => (
+                <div key={dev.id as string} className="card p-3.5 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-bold text-xs text-orange-400">
+                      {dev.salvage_code as string}
+                    </span>
+                    <span className="text-xs font-bold text-green-500 font-mono">
+                      ₹{Number(dev.total_harvested_value || 0).toFixed(2)} recovered
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="font-bold text-xs text-[var(--text-main)]">
+                      [{dev.equipment_type as string}] {dev.brand as string} {dev.model_name as string}
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      Acquisition: {(dev.acquisition_type as string).replace(/_/g, ' ')}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border-color)] text-xs">
+                    <span className="text-[var(--brand-primary)] font-semibold">
+                      {dev.harvested_parts_count as number} parts harvested
+                    </span>
+                    <button
+                      onClick={() => {
+                        setSelectedSalvageDevice(dev);
+                        setShowHarvestModal(true);
+                      }}
+                      className="btn text-xs py-1.5 px-3 bg-orange-500 hover:bg-orange-600 text-white font-semibold"
+                      style={{ minHeight: '36px' }}
+                    >
+                      Harvest Parts
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}

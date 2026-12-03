@@ -73,40 +73,30 @@ export const WhatsAppCenter: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px', height: '100%', overflowY: 'auto' }}>
+    <div className="w-full flex flex-col gap-3.5 pb-6">
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-        <div>
-          <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <MessageSquare size={20} color="#22c55e" /> WhatsApp Customer Communication Queue
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-base sm:text-lg font-extrabold m-0 text-[var(--text-main)] flex items-center gap-2">
+            <MessageSquare size={20} color="#22c55e" className="shrink-0" />
+            <span className="truncate">WhatsApp Customer Queue</span>
           </h2>
-          <div style={{ fontSize: '12px', color: 'var(--text-dim)', marginTop: '2px' }}>
-            Asynchronous message queue with offline resilience and automatic retry engine
+          <div className="text-xs text-[var(--text-dim)] mt-0.5 truncate sm:whitespace-normal">
+            Asynchronous message queue with offline resilience and retry engine
           </div>
         </div>
 
         <button
           onClick={() => setShowSendModal(true)}
-          style={{
-            padding: '7px 16px',
-            borderRadius: '6px',
-            backgroundColor: '#22c55e',
-            color: '#ffffff',
-            border: 'none',
-            fontSize: '12px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
+          className="btn w-full sm:w-auto justify-center text-xs py-2 px-4 bg-[#22c55e] hover:bg-green-600 text-white font-bold"
+          style={{ minHeight: '38px' }}
         >
-          <Send size={14} /> Send WhatsApp Update
+          <Send size={14} /> <span>Send WhatsApp Update</span>
         </button>
       </div>
 
-      {/* Message Queue Stream Table */}
-      <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
+      {/* Desktop Message Queue Stream Table */}
+      <div className="hidden md:block" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
           <thead>
             <tr style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-dim)', textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
@@ -194,6 +184,62 @@ export const WhatsAppCenter: React.FC = () => {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile WhatsApp Queue Cards */}
+      <div className="md:hidden flex flex-col gap-2.5">
+        {isLoading ? (
+          <div className="card p-6 text-center text-xs text-[var(--text-dim)]">
+            Loading WhatsApp queue...
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="card p-6 text-center text-xs text-[var(--text-dim)]">
+            No messages queued.
+          </div>
+        ) : (
+          messages.map((msg) => (
+            <div key={msg.id as string} className="card p-3.5 flex flex-col gap-2" style={{ minHeight: '44px' }}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-xs text-[var(--text-main)] truncate">
+                  {msg.customer_name as string || 'Customer'}
+                </span>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${
+                  msg.dispatch_status === 'SENT' || msg.dispatch_status === 'DELIVERED'
+                    ? 'bg-green-500/15 text-green-500'
+                    : 'bg-yellow-500/15 text-yellow-400'
+                }`}>
+                  {msg.dispatch_status as string}
+                </span>
+              </div>
+
+              <div className="text-[11px] font-mono text-[var(--text-dim)]">
+                {formatPhoneDisplay(msg.recipient_phone as string)} {msg.job_number ? `• ${String(msg.job_number)}` : ''}
+              </div>
+
+              <div className="text-[11.5px] text-[var(--text-muted)] line-clamp-2 bg-black/5 dark:bg-white/5 px-2.5 py-1.5 rounded-md">
+                {msg.message_payload as string}
+              </div>
+
+              <div className="flex items-center justify-between pt-1 border-t border-[var(--border-color)]">
+                <span className="text-[10px] text-[var(--text-dim)]">
+                  {new Date(msg.created_at as string).toLocaleDateString('en-IN')}
+                </span>
+                <button
+                  onClick={() => {
+                    const cleanPhone = (msg.recipient_phone as string).replace(/[^0-9]/g, '');
+                    const waPhone = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone.slice(-10)}`;
+                    const url = `https://api.whatsapp.com/send?phone=${waPhone}&text=${encodeURIComponent(msg.message_payload as string)}`;
+                    window.open(url, '_blank');
+                  }}
+                  className="btn text-xs py-1.5 px-3 bg-[#22c55e] text-white font-semibold flex items-center gap-1"
+                  style={{ minHeight: '36px' }}
+                >
+                  <ExternalLink size={12} /> <span>Open WA</span>
+                </button>
+              </div>
+            </div>
+          ))
+        )}
       </div>
 
       {/* MODAL: SEND UPDATE */}

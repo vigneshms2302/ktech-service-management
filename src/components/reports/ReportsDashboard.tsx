@@ -52,22 +52,23 @@ export const ReportsDashboard: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px', height: '100%', overflowY: 'auto' }}>
+    <div className="w-full flex flex-col gap-3.5 pb-6">
       {/* Header */}
       <div>
-        <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <BarChart3 size={20} color="var(--brand-primary)" /> {shopSettings.shopName || 'KTech'} Business Analytics & Intelligence
+        <h2 className="text-base sm:text-lg font-extrabold m-0 text-[var(--text-main)] flex items-center gap-2">
+          <BarChart3 size={20} color="var(--brand-primary)" className="shrink-0" />
+          <span className="truncate">{shopSettings.shopName || 'KTech'} Business Analytics</span>
         </h2>
-        <div style={{ fontSize: '12px', color: 'var(--text-dim)', marginTop: '2px' }}>
-          Live operational overview, revenue collections, technician productivity, and equipment failure metrics
+        <div className="text-xs text-[var(--text-dim)] mt-0.5">
+          Live operational overview, revenue collections & technician productivity
         </div>
       </div>
 
       {/* Top 4 Primary KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         <div style={{ padding: '14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Total Billed Revenue</div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
             ₹{data.finances.totalBilled.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--color-success)', marginTop: '4px', fontWeight: 600 }}>
@@ -77,7 +78,7 @@ export const ReportsDashboard: React.FC = () => {
 
         <div style={{ padding: '14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Active In-Shop Workload</div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '4px' }}>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-primary)', marginTop: '4px' }}>
             {data.jobs.active} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-dim)' }}>/ {data.jobs.total} total jobs</span>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -87,7 +88,7 @@ export const ReportsDashboard: React.FC = () => {
 
         <div style={{ padding: '14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Inventory Capital & Salvage</div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: '#fb923c', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: '#fb923c', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
             ₹{data.inventory.stockValuation.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -97,7 +98,7 @@ export const ReportsDashboard: React.FC = () => {
 
         <div style={{ padding: '14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Warranties & Client CRM</div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-success)', marginTop: '4px' }}>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-success)', marginTop: '4px' }}>
             {data.crm.activeWarranties} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-dim)' }}>active</span>
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -107,7 +108,7 @@ export const ReportsDashboard: React.FC = () => {
       </div>
 
       {/* Grid: Technician Leaderboard & Equipment Failure Distribution */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '14px' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         {/* Technician Productivity */}
         <div style={{ padding: '16px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
           <h3 style={{ fontSize: '13px', fontWeight: 700, margin: '0 0 12px 0', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>

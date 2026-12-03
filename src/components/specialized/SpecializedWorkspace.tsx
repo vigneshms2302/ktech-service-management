@@ -225,15 +225,15 @@ export const SpecializedWorkspace: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px', height: '100%', overflowY: 'auto' }}>
+    <div className="w-full flex flex-col gap-3.5 pb-6">
       {/* Sub Tabs Navigation */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', gap: '10px', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', gap: '6px' }}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[var(--border-color)] gap-2 pb-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap w-full sm:w-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
           {[
-            { id: 'datarecovery', label: 'Data Recovery Studio', icon: HardDrive, badge: `${dataRecoveryJobs.length}` },
-            { id: 'refurb', label: 'Refurbished Products & Sales', icon: Monitor, badge: `${refurbProducts.length}` },
-            { id: 'pcbuilder', label: 'Custom PC Rig Builder', icon: Cpu, badge: `${pcBuilds.length}` },
-            { id: 'warranty', label: 'Warranty Management & Claims', icon: ShieldCheck, badge: `${warranties.length}` },
+            { id: 'datarecovery', label: 'Data Recovery', icon: HardDrive, badge: `${dataRecoveryJobs.length}` },
+            { id: 'refurb', label: 'Refurb Sales', icon: Monitor, badge: `${refurbProducts.length}` },
+            { id: 'pcbuilder', label: 'PC Builder', icon: Cpu, badge: `${pcBuilds.length}` },
+            { id: 'warranty', label: 'Warranties', icon: ShieldCheck, badge: `${warranties.length}` },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -241,35 +241,18 @@ export const SpecializedWorkspace: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                style={{
-                  padding: '8px 16px',
-                  border: 'none',
-                  borderBottom: isActive ? '2px solid var(--brand-primary)' : '2px solid transparent',
-                  backgroundColor: isActive ? 'rgba(2, 132, 199, 0.1)' : 'transparent',
-                  borderRadius: '6px 6px 0 0',
-                  color: isActive ? 'var(--brand-primary)' : 'var(--text-muted)',
-                  fontWeight: isActive ? 700 : 500,
-                  fontSize: '13px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  transition: 'all 0.12s ease',
-                }}
+                className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-t-md text-xs font-semibold transition-all border-b-2 ${
+                  isActive
+                    ? 'border-[var(--brand-primary)] text-[var(--brand-primary)] bg-[var(--brand-primary)]/10'
+                    : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)]'
+                }`}
+                style={{ minHeight: '40px' }}
               >
-                <Icon size={15} color={isActive ? 'var(--brand-primary)' : 'var(--text-dim)'} />
+                <Icon size={14} className="shrink-0" />
                 <span>{tab.label}</span>
-                <span
-                  style={{
-                    padding: '1px 6px',
-                    borderRadius: '10px',
-                    backgroundColor: isActive ? 'rgba(56, 189, 248, 0.15)' : 'var(--bg-surface)',
-                    color: isActive ? 'var(--brand-primary)' : 'var(--text-dim)',
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    border: isActive ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid var(--border-color)',
-                  }}
-                >
+                <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+                  isActive ? 'bg-[var(--brand-primary)] text-white' : 'bg-[var(--bg-surface)] text-[var(--text-dim)] border border-[var(--border-color)]'
+                }`}>
                   {tab.badge}
                 </span>
               </button>
@@ -277,24 +260,26 @@ export const SpecializedWorkspace: React.FC = () => {
           })}
         </div>
 
-        {isLoading ? <div style={{ fontSize: '11px', color: 'var(--text-dim)' }}>Updating...</div> : null}
+        {isLoading ? <div className="text-[11px] text-[var(--text-dim)] px-1">Updating...</div> : null}
 
         {/* Header Action Button */}
         {activeTab === 'refurb' && (
           <button
             onClick={() => setShowAddRefurbModal(true)}
-            style={{ padding: '6px 14px', borderRadius: '6px', backgroundColor: 'var(--brand-primary)', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+            className="btn btn-primary w-full sm:w-auto justify-center text-xs py-2 px-3.5"
+            style={{ minHeight: '38px' }}
           >
-            <Plus size={14} /> Add Refurb Product
+            <Plus size={14} /> <span>Add Refurb Product</span>
           </button>
         )}
 
         {activeTab === 'pcbuilder' && (
           <button
             onClick={() => setShowNewPcBuildModal(true)}
-            style={{ padding: '6px 14px', borderRadius: '6px', backgroundColor: '#8b5cf6', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+            className="btn w-full sm:w-auto justify-center text-xs py-2 px-3.5 bg-violet-600 hover:bg-violet-700 text-white font-semibold"
+            style={{ minHeight: '38px' }}
           >
-            <Plus size={14} /> Build Custom PC Quote
+            <Plus size={14} /> <span>Build Custom PC Quote</span>
           </button>
         )}
       </div>
@@ -376,7 +361,7 @@ export const SpecializedWorkspace: React.FC = () => {
 
       {/* TAB 2: REFURBISHED PRODUCTS */}
       {activeTab === 'refurb' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '14px' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {refurbProducts.map((prod) => {
             const margin = Number(prod.selling_price || 0) - (Number(prod.acquisition_cost || 0) + Number(prod.refurb_cost_spent || 0));
             return (

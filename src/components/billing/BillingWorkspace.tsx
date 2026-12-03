@@ -228,119 +228,92 @@ export const BillingWorkspace: React.FC = () => {
   return (
     <div className="w-full flex flex-col gap-4 pb-6">
       {/* Financial KPI Banner */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
-        <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Total Invoiced</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
-            ₹{totalInvoiced.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="text-[10px] text-[var(--text-dim)] font-semibold uppercase tracking-wider">Total Invoiced</div>
+          <div className="text-lg sm:text-xl font-extrabold text-[var(--text-main)] mt-1 font-mono">
+            ₹{totalInvoiced.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
           </div>
         </div>
 
-        <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Total Collected</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-success)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
-            ₹{totalCollected.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+        <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="text-[10px] text-[var(--text-dim)] font-semibold uppercase tracking-wider">Total Collected</div>
+          <div className="text-lg sm:text-xl font-extrabold text-[var(--color-success)] mt-1 font-mono">
+            ₹{totalCollected.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
           </div>
         </div>
 
-        <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: totalDue > 0 ? 'rgba(239, 68, 68, 0.08)' : 'var(--bg-card)', border: totalDue > 0 ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: '11px', color: totalDue > 0 ? '#f87171' : 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Outstanding Balance Due</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: totalDue > 0 ? '#f87171' : 'var(--text-main)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
-            ₹{totalDue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+        <div className={`p-3 rounded-lg border ${
+          totalDue > 0 ? 'bg-red-500/10 border-red-500/30' : 'bg-[var(--bg-card)] border-[var(--border-color)]'
+        }`}>
+          <div className={`text-[10px] font-semibold uppercase tracking-wider ${
+            totalDue > 0 ? 'text-red-400' : 'text-[var(--text-dim)]'
+          }`}>
+            Balance Due
+          </div>
+          <div className={`text-lg sm:text-xl font-extrabold mt-1 font-mono ${
+            totalDue > 0 ? 'text-red-400' : 'text-[var(--text-main)]'
+          }`}>
+            ₹{totalDue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
           </div>
         </div>
 
-        <div style={{ padding: '12px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontWeight: 600, textTransform: 'uppercase' }}>Estimates Pending Approval</div>
-          <div style={{ fontSize: '20px', fontWeight: 800, color: '#facc15', marginTop: '4px' }}>
-            {quotations.filter((q) => q.status === 'PENDING').length} <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>estimates</span>
+        <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)]">
+          <div className="text-[10px] text-[var(--text-dim)] font-semibold uppercase tracking-wider">Estimates Pending</div>
+          <div className="text-lg sm:text-xl font-extrabold text-yellow-400 mt-1">
+            {quotations.filter((q) => q.status === 'PENDING').length} <span className="text-[11px] font-normal text-[var(--text-muted)]">estimates</span>
           </div>
         </div>
       </div>
 
       {/* Tabs Bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', gap: '10px' }}>
-        <div style={{ display: 'flex', gap: '6px' }}>
-          <button
-            onClick={() => setActiveTab('invoices')}
-            style={{
-              padding: '8px 16px',
-              border: 'none',
-              borderBottom: activeTab === 'invoices' ? '2px solid var(--brand-primary)' : '2px solid transparent',
-              backgroundColor: activeTab === 'invoices' ? 'rgba(2, 132, 199, 0.1)' : 'transparent',
-              borderRadius: '6px 6px 0 0',
-              color: activeTab === 'invoices' ? 'var(--brand-primary)' : 'var(--text-muted)',
-              fontWeight: activeTab === 'invoices' ? 700 : 500,
-              fontSize: '13px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.12s ease',
-            }}
-          >
-            <FileText size={14} color={activeTab === 'invoices' ? 'var(--brand-primary)' : 'var(--text-dim)'} />
-            Tax Invoices & Receipts ({invoices.length})
-          </button>
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap border-b border-[var(--border-color)] pb-1" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <button
+          onClick={() => setActiveTab('invoices')}
+          className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-t-md text-xs font-semibold transition-all border-b-2 ${
+            activeTab === 'invoices'
+              ? 'border-[var(--brand-primary)] text-[var(--brand-primary)] bg-[var(--brand-primary)]/10'
+              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)]'
+          }`}
+          style={{ minHeight: '40px' }}
+        >
+          <FileText size={14} className="shrink-0" />
+          <span>Tax Invoices ({invoices.length})</span>
+        </button>
 
-          <button
-            onClick={() => setActiveTab('quotations')}
-            style={{
-              padding: '8px 16px',
-              border: 'none',
-              borderBottom: activeTab === 'quotations' ? '2px solid var(--brand-primary)' : '2px solid transparent',
-              backgroundColor: activeTab === 'quotations' ? 'rgba(2, 132, 199, 0.1)' : 'transparent',
-              borderRadius: '6px 6px 0 0',
-              color: activeTab === 'quotations' ? 'var(--brand-primary)' : 'var(--text-muted)',
-              fontWeight: activeTab === 'quotations' ? 700 : 500,
-              fontSize: '13px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.12s ease',
-            }}
-          >
-            <Send size={14} color={activeTab === 'quotations' ? 'var(--brand-primary)' : 'var(--text-dim)'} />
-            Quotations & Approvals ({quotations.length})
-          </button>
-        </div>
+        <button
+          onClick={() => setActiveTab('quotations')}
+          className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-2 rounded-t-md text-xs font-semibold transition-all border-b-2 ${
+            activeTab === 'quotations'
+              ? 'border-[var(--brand-primary)] text-[var(--brand-primary)] bg-[var(--brand-primary)]/10'
+              : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)]'
+          }`}
+          style={{ minHeight: '40px' }}
+        >
+          <Send size={14} className="shrink-0" />
+          <span>Quotations ({quotations.length})</span>
+        </button>
       </div>
 
       {/* Filter Toolbar */}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
-          <Search size={14} style={{ position: 'absolute', left: '10px', top: '9px', color: 'var(--text-dim)' }} />
+      <div className="flex flex-col sm:flex-row gap-2 w-full">
+        <div className="relative flex-1 min-w-0">
+          <Search size={14} className="absolute left-2.5 top-3 text-[var(--text-dim)]" />
           <input
             type="text"
             placeholder="Search invoice #, customer name, phone, job #..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '7px 10px 7px 30px',
-              borderRadius: '6px',
-              backgroundColor: 'var(--bg-card)',
-              border: '1px solid var(--border-color)',
-              color: 'var(--text-main)',
-              fontSize: '12px',
-              outline: 'none',
-              boxShadow: 'none',
-            }}
+            className="w-full pl-8 pr-3 py-2 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] text-xs outline-none"
+            style={{ minHeight: '38px' }}
           />
         </div>
 
         <select
           value={selectedStatus}
           onChange={(e) => setSelectedStatus(e.target.value)}
-          style={{
-            padding: '7px 10px',
-            borderRadius: '6px',
-            backgroundColor: 'var(--bg-card)',
-            border: '1px solid var(--border-color)',
-            color: 'var(--text-main)',
-            fontSize: '12px',
-          }}
+          className="w-full sm:w-auto py-2 px-2.5 rounded-md bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] text-xs"
+          style={{ minHeight: '38px' }}
         >
           <option value="">All Statuses</option>
           <option value="PAID">PAID</option>
@@ -353,8 +326,9 @@ export const BillingWorkspace: React.FC = () => {
 
       {/* TAB 1: INVOICES LIST */}
       {activeTab === 'invoices' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
+        <div className="flex flex-col gap-2.5">
+          {/* Desktop Invoices Table */}
+          <div className="hidden md:block" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-dim)', textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
@@ -498,13 +472,117 @@ export const BillingWorkspace: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          {/* Mobile Invoices Cards View */}
+          <div className="md:hidden flex flex-col gap-2.5">
+            {isLoading ? (
+              <div className="card p-6 text-center text-xs text-[var(--text-dim)]">
+                Loading invoices...
+              </div>
+            ) : invoices.length === 0 ? (
+              <div className="card p-6 text-center text-xs text-[var(--text-dim)]">
+                No invoices recorded yet.
+              </div>
+            ) : (
+              invoices.map((inv) => (
+                <div key={inv.id as string} className="card p-3.5 flex flex-col gap-2.5" style={{ minHeight: '44px' }}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-xs text-[var(--brand-primary)]">
+                      {inv.invoice_number as string}
+                    </span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                      inv.payment_status === 'PAID'
+                        ? 'bg-green-500/15 text-green-500'
+                        : inv.payment_status === 'PARTIALLY_PAID'
+                        ? 'bg-yellow-500/15 text-yellow-400'
+                        : 'bg-red-500/15 text-red-400'
+                    }`}>
+                      {(inv.payment_status as string).replace(/_/g, ' ')}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="font-bold text-xs text-[var(--text-main)]">
+                      {inv.customer_name as string}
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      {formatPhoneDisplay(inv.customer_phone as string)} {inv.job_number ? `• Job: ${inv.job_number}` : ''}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs font-mono bg-black/5 dark:bg-white/5 px-2.5 py-1.5 rounded-md">
+                    <div>
+                      <span className="text-[10px] text-[var(--text-dim)] block">Total</span>
+                      <span className="font-bold text-[var(--text-main)]">₹{Number(inv.total_amount || 0).toFixed(2)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-[var(--text-dim)] block">Paid</span>
+                      <span className="text-green-500">₹{Number(inv.amount_paid || 0).toFixed(2)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-[var(--text-dim)] block">Balance</span>
+                      <span className={Number(inv.balance_due || 0) > 0 ? 'text-red-400 font-bold' : 'text-[var(--text-dim)]'}>
+                        ₹{Number(inv.balance_due || 0).toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Mobile Actions */}
+                  <div className="flex items-center gap-1.5 pt-1 border-t border-[var(--border-color)]">
+                    <button
+                      onClick={() => handleOpenPrintPreview(inv.id as string)}
+                      className="btn btn-secondary flex-1 text-xs py-1.5 justify-center gap-1"
+                      style={{ minHeight: '36px' }}
+                    >
+                      <Printer size={12} /> <span>Print</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        const cleanPhone = String(inv.customer_phone || '').replace(/[^0-9]/g, '');
+                        if (!cleanPhone) {
+                          alert('No customer phone number found.');
+                          return;
+                        }
+                        const fullPhone = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone}`;
+                        const shopUpper = (shopSettings.shopName || 'KTech Computers').toUpperCase();
+                        const shopName = shopSettings.shopName || 'KTech Computers';
+                        const shopPhone = shopSettings.phone || '+91 98400 12345';
+                        const isGst = Boolean(inv.is_gst_invoice);
+                        const msg = `*${shopUpper} - ${isGst ? 'TAX INVOICE' : 'FINAL SERVICE BILL'}* 🧾\n\nDear *${inv.customer_name}*,\nYour final bill *${inv.invoice_number}* has been issued.\n\n💰 *Total Bill Amount:* ₹${Number(inv.total_amount || 0).toFixed(2)}\n💵 *Amount Paid:* ₹${Number(inv.amount_paid || 0).toFixed(2)}\n💳 *Final Balance Due:* ₹${Number(inv.balance_due || 0).toFixed(2)}\n\nThank you for choosing ${shopName}!\n📞 ${shopPhone}`;
+                        window.open(`https://api.whatsapp.com/send?phone=${fullPhone}&text=${encodeURIComponent(msg)}`, '_blank');
+                      }}
+                      className="btn text-xs py-1.5 px-3 bg-green-500/10 text-green-500 border border-green-500/30 flex items-center justify-center gap-1"
+                      style={{ minHeight: '36px' }}
+                      title="Send WhatsApp Bill"
+                    >
+                      <span>📲 WhatsApp</span>
+                    </button>
+                    {Number(inv.balance_due || 0) > 0 && (
+                      <button
+                        onClick={() => {
+                          setSelectedInvoiceForPay(inv);
+                          setPayAmountStr(String(inv.balance_due || ''));
+                          setShowPaymentModal(true);
+                        }}
+                        className="btn btn-primary flex-1 text-xs py-1.5 justify-center font-semibold"
+                        style={{ minHeight: '36px' }}
+                      >
+                        Collect ₹
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       )}
 
       {/* TAB 2: QUOTATIONS LIST */}
       {activeTab === 'quotations' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
+        <div className="flex flex-col gap-2.5">
+          {/* Desktop Quotations Table */}
+          <div className="hidden md:block" style={{ backgroundColor: 'var(--bg-card)', borderRadius: '8px', border: '1px solid var(--border-color)', overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-dim)', textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
@@ -624,7 +702,7 @@ export const BillingWorkspace: React.FC = () => {
                               cursor: 'pointer',
                             }}
                           >
-                            Approve
+                            Capture Approval
                           </button>
                         )}
                       </div>
@@ -633,6 +711,103 @@ export const BillingWorkspace: React.FC = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Quotations Cards View */}
+          <div className="md:hidden flex flex-col gap-2.5">
+            {quotations.length === 0 ? (
+              <div className="card p-6 text-center text-xs text-[var(--text-dim)]">
+                No quotations or estimates recorded.
+              </div>
+            ) : (
+              quotations.map((q) => (
+                <div key={q.id as string} className="card p-3.5 flex flex-col gap-2.5" style={{ minHeight: '44px' }}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-xs text-yellow-400">
+                      {q.quotation_number as string}
+                    </span>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                      q.status === 'APPROVED'
+                        ? 'bg-green-500/15 text-green-500'
+                        : q.status === 'REJECTED'
+                        ? 'bg-red-500/15 text-red-400'
+                        : 'bg-yellow-500/15 text-yellow-400'
+                    }`}>
+                      {(q.status as string).replace(/_/g, ' ')}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="font-bold text-xs text-[var(--text-main)]">
+                      {q.customer_name as string}
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      {formatPhoneDisplay(q.customer_phone as string)} {q.job_number ? `• Job: ${q.job_number}` : ''}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs font-mono bg-black/5 dark:bg-white/5 px-2.5 py-1.5 rounded-md">
+                    <div>
+                      <span className="text-[10px] text-[var(--text-dim)] block">Parts</span>
+                      <span>₹{Number(q.parts_subtotal || 0).toFixed(2)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-[var(--text-dim)] block">Labor</span>
+                      <span>₹{Number(q.labor_subtotal || 0).toFixed(2)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-[var(--text-dim)] block">Grand Total</span>
+                      <span className="font-bold text-[var(--text-main)]">₹{Number(q.total_amount || 0).toFixed(2)}</span>
+                    </div>
+                  </div>
+
+                  {/* Actions Toolbar */}
+                  <div className="flex items-center gap-1.5 pt-1 border-t border-[var(--border-color)]">
+                    <button
+                      onClick={() => handleOpenQuotationPrintPreview(q.id as string)}
+                      className="btn btn-secondary flex-1 text-xs py-1.5 justify-center gap-1"
+                      style={{ minHeight: '36px' }}
+                    >
+                      <Printer size={12} /> <span>Print</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        const cleanPhone = String(q.customer_phone || '').replace(/[^0-9]/g, '');
+                        if (!cleanPhone) {
+                          alert('No customer phone number found.');
+                          return;
+                        }
+                        const fullPhone = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone}`;
+                        const shopUpper = (shopSettings.shopName || 'KTech Computers').toUpperCase();
+                        const shopName = shopSettings.shopName || 'KTech Computers';
+                        const shopPhone = shopSettings.phone || '+91 98400 12345';
+                        const msg = `*${shopUpper} - SERVICE ESTIMATE* 📋\n\nDear *${q.customer_name}*,\nHere is the estimate for your service *${q.job_number || ''}*:\n\n📄 *Estimate No:* ${q.quotation_number}\n💰 *Estimated Total:* ₹${Number(q.total_amount || 0).toFixed(2)}\n\nPlease reply *APPROVE* to authorize repair work.\n📞 ${shopPhone} | ${shopName}`;
+                        window.open(`https://api.whatsapp.com/send?phone=${fullPhone}&text=${encodeURIComponent(msg)}`, '_blank');
+                      }}
+                      className="btn text-xs py-1.5 px-3 bg-green-500/10 text-green-500 border border-green-500/30 flex items-center justify-center gap-1"
+                      style={{ minHeight: '36px' }}
+                      title="Send WhatsApp Estimate"
+                    >
+                      <span>📲 WhatsApp</span>
+                    </button>
+                    {q.status === 'PENDING' && (
+                      <button
+                        onClick={() => {
+                          setSelectedQuotationForApproval(q);
+                          setApprovedAmountStr(String(q.total_amount || ''));
+                          setApprovalContact((q.customer_phone as string) || '');
+                          setShowApprovalModal(true);
+                        }}
+                        className="btn btn-primary flex-1 text-xs py-1.5 justify-center font-semibold"
+                        style={{ minHeight: '36px' }}
+                      >
+                        Approve
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}

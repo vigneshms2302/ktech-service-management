@@ -1262,81 +1262,49 @@ export const JobDetail: React.FC<JobDetailProps> = ({
   const isTechnicianRole = currentUser?.roleId === 'ROLE_TECHNICIAN' || currentUser?.roleId === 'ROLE_OWNER' || hasPermission('jobs.diagnose');
 
   return (
-    <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px', height: '100%', overflowY: 'auto' }}>
+    <div className="p-3 sm:p-4 flex flex-col gap-3.5 h-full overflow-y-auto">
       {/* Top Breadcrumb & Status Bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={onBack}
-            style={{
-              padding: '6px 10px',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-color)',
-              borderRadius: '6px',
-              color: 'var(--text-muted)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              fontSize: '12px',
-            }}
+            className="p-2 sm:px-2.5 sm:py-1.5 bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-md text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer flex items-center gap-1 text-xs shrink-0"
+            style={{ minHeight: '36px' }}
           >
             <ArrowLeft size={14} /> Back
           </button>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, fontFamily: 'var(--font-mono)', color: 'var(--text-main)' }}>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base sm:text-lg font-extrabold m-0 font-mono text-[var(--text-main)] truncate">
                 {job.jobNumber}
               </h2>
               <span
-                style={{
-                  padding: '2px 8px',
-                  borderRadius: '4px',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  backgroundColor: job.priority === 'CRITICAL' || job.priority === 'URGENT' ? '#ef4444' : 'var(--brand-primary)',
-                  color: '#ffffff',
-                }}
+                className={`px-2 py-0.5 rounded text-[11px] font-bold text-white shrink-0 ${
+                  job.priority === 'CRITICAL' || job.priority === 'URGENT' ? 'bg-red-500' : 'bg-[var(--brand-primary)]'
+                }`}
               >
                 {job.priority}
               </span>
-              <span
-                style={{
-                  padding: '2px 10px',
-                  borderRadius: '4px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  backgroundColor: 'rgba(59, 130, 246, 0.2)',
-                  color: 'var(--brand-primary)',
-                  border: '1px solid rgba(59, 130, 246, 0.4)',
-                }}
-              >
+              <span className="px-2.5 py-0.5 rounded text-xs font-bold bg-blue-500/20 text-[var(--brand-primary)] border border-blue-500/40 shrink-0">
                 {job.currentStatus.replace(/_/g, ' ')}
               </span>
             </div>
-            <div style={{ fontSize: '11px', color: 'var(--text-dim)', marginTop: '2px' }}>
+            <div className="text-[11px] text-[var(--text-dim)] mt-0.5 truncate">
               Admitted: {new Date(job.createdAt).toLocaleString('en-IN')} by {job.creatorName}
             </div>
           </div>
         </div>
 
         {/* Quick Technician Assignment & Action Transition Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           {/* Tech Assignment Dropdown */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--bg-card)', padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-            <User size={13} color="var(--brand-primary)" />
-            <span style={{ fontSize: '11px', color: 'var(--text-dim)' }}>Tech:</span>
+          <div className="flex items-center gap-1.5 bg-[var(--bg-card)] px-2.5 py-1.5 rounded-md border border-[var(--border-color)]" style={{ minHeight: '36px' }}>
+            <User size={13} color="var(--brand-primary)" className="shrink-0" />
+            <span className="text-[11px] text-[var(--text-dim)] shrink-0">Tech:</span>
             <select
               value={job.assignedTechnicianId || ''}
               onChange={(e) => handleAssignTechnician(e.target.value)}
-              style={{
-                backgroundColor: 'transparent',
-                border: 'none',
-                color: job.assignedTechnicianId ? 'var(--text-main)' : '#facc15',
-                fontWeight: 600,
-                fontSize: '12px',
-                cursor: 'pointer',
-              }}
+              className="bg-transparent border-none font-semibold text-xs cursor-pointer outline-none text-[var(--text-main)]"
             >
               <option value="">-- Unassigned --</option>
               {userList.map((u) => (
