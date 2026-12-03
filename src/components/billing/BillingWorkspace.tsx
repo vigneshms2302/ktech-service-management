@@ -1032,8 +1032,8 @@ export const BillingWorkspace: React.FC = () => {
         ) && (Number(selectedInvoiceForPrint.invoice.cgst_amount || 0) + Number(selectedInvoiceForPrint.invoice.sgst_amount || 0) > 0 || Number(selectedInvoiceForPrint.invoice.tax_total || 0) > 0);
 
         return (
-          <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-            <div style={{ backgroundColor: '#ffffff', color: '#0f172a', borderRadius: '8px', maxWidth: '750px', width: '100%', padding: '24px', maxHeight: '92vh', overflowY: 'auto', fontFamily: 'sans-serif', position: 'relative' }}>
+          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[1000] p-2 sm:p-5">
+            <div className="bg-white text-slate-900 rounded-lg max-w-[750px] w-full p-3 sm:p-6 max-h-[92dvh] overflow-y-auto font-sans relative">
               {/* Modal Controls Bar (Hidden in Print) */}
               <div className="no-print" style={{ position: 'sticky', top: '-24px', backgroundColor: '#ffffff', zIndex: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingTop: '4px', paddingBottom: '12px', borderBottom: '2px solid #f1f5f9', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ display: 'inline-flex', padding: '3px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
@@ -1092,7 +1092,7 @@ export const BillingWorkspace: React.FC = () => {
               </div>
 
               {/* Header with Shop details */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #0f172a', paddingBottom: '12px' }}>
+              <div className="flex flex-col sm:flex-row justify-between gap-3 border-b-2 border-slate-900 pb-3">
                 <div>
                   <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 900, color: '#1e3a8a', letterSpacing: '0.5px' }}>
                     {(shopSettings.shopName || 'KTech Computers').toUpperCase()}
@@ -1117,7 +1117,7 @@ export const BillingWorkspace: React.FC = () => {
               </div>
 
               {/* Billed To / Job Info */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', margin: '14px 0', fontSize: '11px', backgroundColor: '#f8fafc', padding: '10px', borderRadius: '6px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3.5 text-[11px] bg-slate-50 p-2.5 rounded-md">
                 <div>
                   <div style={{ fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '2px' }}>Customer Details:</div>
                   <div style={{ fontWeight: 800, fontSize: '12px' }}>{selectedInvoiceForPrint.invoice.customer_name as string}</div>
@@ -1135,6 +1135,7 @@ export const BillingWorkspace: React.FC = () => {
               </div>
 
               {/* Items Table */}
+              <div className="overflow-x-auto w-full">
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', margin: '10px 0' }}>
                 <thead>
                   <tr style={{ backgroundColor: '#e2e8f0', color: '#1e293b', textAlign: 'left' }}>
@@ -1161,10 +1162,11 @@ export const BillingWorkspace: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+              </div>
 
               {/* Totals & GST Split */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px', fontSize: '11px' }}>
-                <div style={{ maxWidth: '300px' }}>
+              <div className="flex flex-col-reverse sm:flex-row justify-between gap-4 mt-3 text-[11px]">
+                <div className="sm:max-w-[300px]">
                   <div style={{ fontWeight: 700, marginBottom: '2px' }}>Terms & Conditions:</div>
                   <div style={{ color: '#64748b', fontSize: '10px', lineHeight: 1.4 }}>
                     1. 30-Day Service Warranty on replaced chip-level components.<br />
@@ -1234,8 +1236,8 @@ export const BillingWorkspace: React.FC = () => {
         const isQuotationGst = Number(selectedQuotationForPrint.quotation.tax_total || selectedQuotationForPrint.quotation.tax_amount || 0) > 0;
 
         return (
-          <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-            <div style={{ backgroundColor: '#ffffff', color: '#0f172a', borderRadius: '8px', maxWidth: '750px', width: '100%', padding: '24px', maxHeight: '92vh', overflowY: 'auto', fontFamily: 'sans-serif', position: 'relative' }}>
+          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[1000] p-2 sm:p-5">
+            <div className="bg-white text-slate-900 rounded-lg max-w-[750px] w-full p-3 sm:p-6 max-h-[92dvh] overflow-y-auto font-sans relative">
               {/* Modal Controls Bar (Hidden in Print) */}
               <div className="no-print" style={{ position: 'sticky', top: '-24px', backgroundColor: '#ffffff', zIndex: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', paddingTop: '4px', paddingBottom: '12px', borderBottom: '2px solid #f1f5f9', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ display: 'inline-flex', padding: '3px', backgroundColor: '#f1f5f9', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
@@ -1294,7 +1296,7 @@ export const BillingWorkspace: React.FC = () => {
               </div>
 
               {/* Header with Shop details */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #6b21a8', paddingBottom: '12px' }}>
+              <div className="flex flex-col sm:flex-row justify-between gap-3 border-b-2 border-purple-800 pb-3">
                 <div>
                   <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 900, color: '#6b21a8', letterSpacing: '0.5px' }}>
                     {(shopSettings.shopName || 'KTech Computers').toUpperCase()}
@@ -1319,7 +1321,7 @@ export const BillingWorkspace: React.FC = () => {
               </div>
 
               {/* Customer / Job Info */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', margin: '14px 0', fontSize: '11px', backgroundColor: '#faf5ff', padding: '10px', borderRadius: '6px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3.5 text-[11px] bg-purple-50 p-2.5 rounded-md">
                 <div>
                   <div style={{ fontWeight: 700, color: '#7e22ce', textTransform: 'uppercase', marginBottom: '2px' }}>Customer Details:</div>
                   <div style={{ fontWeight: 800, fontSize: '12px' }}>{selectedQuotationForPrint.quotation.customer_name as string}</div>
@@ -1336,6 +1338,7 @@ export const BillingWorkspace: React.FC = () => {
               </div>
 
               {/* Items Table */}
+              <div className="overflow-x-auto w-full">
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', margin: '10px 0' }}>
                 <thead>
                   <tr style={{ backgroundColor: '#f3e8ff', color: '#581c87', textAlign: 'left' }}>
@@ -1366,10 +1369,11 @@ export const BillingWorkspace: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+              </div>
 
               {/* Totals Summary */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px', fontSize: '11px' }}>
-                <div style={{ maxWidth: '300px' }}>
+              <div className="flex flex-col-reverse sm:flex-row justify-between gap-4 mt-3 text-[11px]">
+                <div className="sm:max-w-[300px]">
                   <div style={{ fontWeight: 700, marginBottom: '2px' }}>Quotation Terms:</div>
                   <div style={{ color: '#64748b', fontSize: '10px', lineHeight: 1.4 }}>
                     1. Validity: 7 days from estimate date.<br />

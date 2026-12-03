@@ -67,13 +67,15 @@ export const PublicNavbar: React.FC = () => {
         </nav>
 
         {/* Action CTAs */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           {/* Theme Toggle */}
           <button
             type="button"
             onClick={toggleTheme}
             title="Toggle theme"
+            aria-label="Toggle dark/light theme"
             className="p-2 rounded-full text-[#676767] dark:text-[#b4b4b4] hover:text-[#0d0d0d] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            style={{ minWidth: '38px', minHeight: '38px' }}
           >
             {isLight ? <Moon size={16} /> : <Sun size={16} />}
           </button>
@@ -82,10 +84,11 @@ export const PublicNavbar: React.FC = () => {
           {currentUser ? (
             <Link
               to={currentUser.roleId === 'ROLE_SUPER_ADMIN' ? '/admin' : '/app'}
-              className="px-4 py-2 text-sm font-medium bg-[#0d0d0d] hover:bg-[#262626] text-white dark:bg-[#ececec] dark:hover:bg-white dark:text-[#0d0d0d] rounded-full flex items-center gap-2 transition-colors no-underline"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium bg-[#0d0d0d] hover:bg-[#262626] text-white dark:bg-[#ececec] dark:hover:bg-white dark:text-[#0d0d0d] rounded-full flex items-center gap-1.5 transition-colors no-underline"
             >
               <LayoutDashboard size={14} />
-              <span>{currentUser.roleId === 'ROLE_SUPER_ADMIN' ? 'Admin Panel' : 'Go to Workspace'}</span>
+              <span className="hidden sm:inline">{currentUser.roleId === 'ROLE_SUPER_ADMIN' ? 'Admin Panel' : 'Go to Workspace'}</span>
+              <span className="sm:hidden">{currentUser.roleId === 'ROLE_SUPER_ADMIN' ? 'Admin' : 'App'}</span>
               <ArrowRight size={13} />
             </Link>
           ) : (
@@ -93,7 +96,7 @@ export const PublicNavbar: React.FC = () => {
               {/* ChatGPT Ghost Secondary: Sign In */}
               <Link
                 to="/login"
-                className="px-3.5 py-2 text-sm font-medium text-[#0d0d0d] dark:text-[#ececec] hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors no-underline"
+                className="px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-[#0d0d0d] dark:text-[#ececec] border border-[#e5e5e5] dark:border-[#2f2f2f] sm:border-transparent hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors no-underline whitespace-nowrap"
               >
                 Sign In
               </Link>
@@ -101,7 +104,7 @@ export const PublicNavbar: React.FC = () => {
               {/* ChatGPT Solid Primary: Start Free Trial */}
               <Link
                 to="/signup"
-                className="px-4 py-2 text-sm font-medium bg-[#0d0d0d] hover:bg-[#262626] text-white dark:bg-[#ececec] dark:hover:bg-white dark:text-[#0d0d0d] rounded-full flex items-center gap-1.5 transition-colors no-underline shadow-none"
+                className="hidden sm:flex px-4 py-2 text-sm font-medium bg-[#0d0d0d] hover:bg-[#262626] text-white dark:bg-[#ececec] dark:hover:bg-white dark:text-[#0d0d0d] rounded-full items-center gap-1.5 transition-colors no-underline shadow-none whitespace-nowrap"
               >
                 <span>Start Free Trial</span>
                 <ArrowRight size={13} />

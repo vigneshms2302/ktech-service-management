@@ -287,7 +287,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             <span>Network Growth (7d / 30d)</span>
             <TrendingUp size={15} color="#fbbf24" />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginTop: '10px' }}>
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 mt-2.5">
             <div style={{ padding: '8px', borderRadius: '8px', backgroundColor: '#141414' }}>
               <div style={{ fontSize: '10.5px', color: '#8e8ea0' }}>Shops</div>
               <div style={{ fontSize: '16px', fontWeight: 700, color: '#34d399' }}>+{signupsByWindow.shopsLast7d}</div>
@@ -335,7 +335,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
       </div>
 
       {/* Row 2: Pipeline Breakdown Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {/* Repair Job Statuses */}
         <div style={{ backgroundColor: '#1e1e1e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '18px' }}>
           <h4 style={{ margin: '0 0 12px', fontSize: '13.5px', fontWeight: 700 }}>Repair Jobs Pipeline</h4>

@@ -1980,7 +1980,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: 600, color: '#b4b4b4', display: 'block', marginBottom: '6px' }}>
                     Annual Subscription Fee (₹ INR) *
@@ -2011,7 +2011,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: 600, color: '#b4b4b4', display: 'block', marginBottom: '6px' }}>
                     Official Support Phone
@@ -2151,7 +2151,7 @@ export const SuperAdminDashboard: React.FC = () => {
 
       {/* TAB 4: PLANS */}
       {activeTab === 'PLANS' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {plans.map((plan) => (
             <div key={plan.id} style={{ backgroundColor: '#212121', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '16px', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
@@ -2399,7 +2399,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11.5px', fontWeight: 600, color: '#b4b4b4', display: 'block', marginBottom: '6px' }}>
                     Shop Slug (URL identifier) *
@@ -2429,7 +2429,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11.5px', fontWeight: 600, color: '#b4b4b4', display: 'block', marginBottom: '6px' }}>
                     Owner Phone (WhatsApp) *
@@ -2458,7 +2458,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11.5px', fontWeight: 600, color: '#b4b4b4', display: 'block', marginBottom: '6px' }}>
                     Allowed Max Seats (PCs/Phones)
@@ -2613,7 +2613,7 @@ export const SuperAdminDashboard: React.FC = () => {
                     Passwords are stored using salted SHA-256 hashes and cannot be decrypted in plain text. Generate a temporary password below to share with the shop owner.
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
                     <div>
                       <label style={{ fontSize: '11px', color: '#b4b4b4', display: 'block', marginBottom: '4px' }}>
                         Custom Password (leave blank to auto-generate)
@@ -2765,7 +2765,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   style={{ width: '100%', padding: '9px 12px', backgroundColor: '#171717', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '10px', color: '#fff', fontSize: '13px' }}
                 />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11.5px', fontWeight: 600, color: '#b4b4b4', display: 'block', marginBottom: '5px' }}>
                     Annual Price (₹ INR) *

@@ -114,14 +114,7 @@ export const Phase1Dashboard: React.FC = () => {
       </div>
 
       {/* Grid: System Status & Verification Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '16px',
-          marginBottom: '20px',
-        }}
-      >
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
         {/* 1. Database & Relational Engine Health */}
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>

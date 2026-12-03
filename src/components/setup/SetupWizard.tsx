@@ -437,7 +437,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onSetupComplete }) => 
                   <span>Master Administrator Credentials</span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr', gap: '10px' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                   {/* Owner Full Name */}
                   <div className="ktech-field">
                     <label className="ktech-label">
@@ -537,7 +537,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onSetupComplete }) => 
                   <span>Terminal Fast-Access PIN & Contact</span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr 1fr', gap: '16px', alignItems: 'flex-start' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                   {/* Segmented 4-Digit PIN */}
                   <div className="ktech-field">
                     <label className="ktech-label">
@@ -622,7 +622,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onSetupComplete }) => 
                   <span>Business Branding & Contact</span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr', gap: '10px' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                   {/* Shop Name */}
                   <div className="ktech-field">
                     <label className="ktech-label">
@@ -705,7 +705,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onSetupComplete }) => 
                   <span>Physical Address, GST & Digital Invoicing</span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.9fr 0.9fr 0.8fr 1fr 1fr', gap: '8px' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
                   <div className="ktech-field">
                     <label className="ktech-label">
                       <span>Street Address<span className="req-star">*</span></span>
@@ -823,7 +823,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onSetupComplete }) => 
                   <span>Add Staff Member</span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 0.8fr auto', gap: '8px', alignItems: 'flex-end' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 items-end">
                   <div className="ktech-field">
                     <label className="ktech-label">Full Name</label>
                     <div className="ktech-input-box">
@@ -905,7 +905,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onSetupComplete }) => 
                     No additional staff added yet. (You can skip this step or add staff now).
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {staffList.map((s, idx) => (
                       <div
                         key={idx}
@@ -994,7 +994,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ onSetupComplete }) => 
                 </p>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {/* Shop Card */}
                 <div className="setup-group-card" style={{ marginBottom: 0 }}>
                   <div className="setup-group-header">

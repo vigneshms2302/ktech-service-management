@@ -770,7 +770,7 @@ export const InventoryWorkspace: React.FC = () => {
 
       {/* TAB 3: SUPPLIERS DIRECTORY */}
       {activeTab === 'suppliers' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {suppliers.map((supp) => (
             <div key={supp.id} style={{ padding: '14px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
               <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>{supp.company_name}</div>

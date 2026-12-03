@@ -202,14 +202,7 @@ export const AnnualCheckoutPage: React.FC = () => {
         )}
 
         {/* Two-Column Checkout Box */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-            gap: '24px',
-            marginBottom: '40px',
-          }}
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
           {/* Left Column: QR Code & Payee Details */}
           <div
             style={{

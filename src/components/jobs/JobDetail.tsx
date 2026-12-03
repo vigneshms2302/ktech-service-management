@@ -1799,14 +1799,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
       )}
 
       {/* Snapshot Banner: Customer, Equipment, and IMMUTABLE Customer Complaint */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: '12px',
-          flexShrink: 0,
-        }}
-      >
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 shrink-0">
         {/* Customer & Equipment Card */}
         <div
           style={{
@@ -2004,7 +1997,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
 
       {/* TAB 1: WORKSTATION OVERVIEW */}
       {activeTab === 'overview' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '14px', flexShrink: 0 }}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 shrink-0">
           {/* Diagnostic Findings Card */}
           <div style={{ padding: '16px', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -2109,7 +2102,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
       {/* TAB 2: ADAPTIVE TECHNICAL INSPECTION */}
       {activeTab === 'inspection' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', backgroundColor: 'var(--bg-card)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-color)', flexShrink: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
                 Technical Hardware Inspection — [{job.equipmentType}]
@@ -2120,16 +2113,8 @@ export const JobDetail: React.FC<JobDetailProps> = ({
             </div>
             <button
               onClick={handleSaveInspection}
-              style={{
-                padding: '6px 14px',
-                borderRadius: '6px',
-                backgroundColor: 'var(--brand-primary)',
-                color: '#ffffff',
-                border: 'none',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className="btn btn-primary w-full sm:w-auto justify-center"
+              style={{ minHeight: '38px' }}
             >
               Save Inspection Findings
             </button>
@@ -2214,7 +2199,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '20px', padding: '10px 12px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)' }}>
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-5 p-2.5 sm:px-3 rounded-md bg-[var(--bg-surface)]">
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-main)', cursor: 'pointer' }}>
               <input
                 type="checkbox"
@@ -2238,58 +2223,98 @@ export const JobDetail: React.FC<JobDetailProps> = ({
             </label>
           </div>
 
-          {/* Voltage Rail Measurements Table */}
+          {/* Voltage Rail Measurements Table & Mobile Cards */}
           <div>
             <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '6px' }}>
               Multimeter / Bench Voltage Rail Measurements
             </div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-              <thead>
-                <tr style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-dim)', textAlign: 'left' }}>
-                  <th style={{ padding: '6px 8px' }}>Power Rail</th>
-                  <th style={{ padding: '6px 8px' }}>Expected</th>
-                  <th style={{ padding: '6px 8px' }}>Measured Voltage</th>
-                  <th style={{ padding: '6px 8px' }}>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {inspVoltageRails.map((rail, idx) => (
-                  <tr key={rail.rail} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                    <td style={{ padding: '6px 8px', fontWeight: 600, color: 'var(--text-main)' }}>{rail.rail}</td>
-                    <td style={{ padding: '6px 8px', color: 'var(--text-dim)' }}>{rail.expected}</td>
-                    <td style={{ padding: '6px 8px' }}>
-                      <input
-                        type="text"
-                        placeholder="e.g. 0.2V or Short"
-                        value={rail.measured}
-                        onChange={(e) => {
-                          const copy = [...inspVoltageRails];
-                          copy[idx].measured = e.target.value;
-                          setInspVoltageRails(copy);
-                        }}
-                        style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)', fontSize: '12px', width: '130px' }}
-                      />
-                    </td>
-                    <td style={{ padding: '6px 8px' }}>
-                      <select
-                        value={rail.status}
-                        onChange={(e) => {
-                          const copy = [...inspVoltageRails];
-                          copy[idx].status = e.target.value;
-                          setInspVoltageRails(copy);
-                        }}
-                        style={{ padding: '4px 6px', borderRadius: '4px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)', fontSize: '11px', outline: 'none', cursor: 'pointer' }}
-                      >
-                        <option value="NORMAL">Normal / OK</option>
-                        <option value="SHORT_TO_GND">Short to GND</option>
-                        <option value="MISSING_0V">Missing (0V)</option>
-                        <option value="FLUCTUATING">Fluctuating</option>
-                      </select>
-                    </td>
+            <div className="hidden md:block overflow-x-auto">
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                <thead>
+                  <tr style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-dim)', textAlign: 'left' }}>
+                    <th style={{ padding: '6px 8px' }}>Power Rail</th>
+                    <th style={{ padding: '6px 8px' }}>Expected</th>
+                    <th style={{ padding: '6px 8px' }}>Measured Voltage</th>
+                    <th style={{ padding: '6px 8px' }}>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {inspVoltageRails.map((rail, idx) => (
+                    <tr key={rail.rail} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                      <td style={{ padding: '6px 8px', fontWeight: 600, color: 'var(--text-main)' }}>{rail.rail}</td>
+                      <td style={{ padding: '6px 8px', color: 'var(--text-dim)' }}>{rail.expected}</td>
+                      <td style={{ padding: '6px 8px' }}>
+                        <input
+                          type="text"
+                          placeholder="e.g. 0.2V or Short"
+                          value={rail.measured}
+                          onChange={(e) => {
+                            const copy = [...inspVoltageRails];
+                            copy[idx].measured = e.target.value;
+                            setInspVoltageRails(copy);
+                          }}
+                          style={{ padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)', fontSize: '12px', width: '130px' }}
+                        />
+                      </td>
+                      <td style={{ padding: '6px 8px' }}>
+                        <select
+                          value={rail.status}
+                          onChange={(e) => {
+                            const copy = [...inspVoltageRails];
+                            copy[idx].status = e.target.value;
+                            setInspVoltageRails(copy);
+                          }}
+                          style={{ padding: '4px 6px', borderRadius: '4px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)', fontSize: '11px', outline: 'none', cursor: 'pointer' }}
+                        >
+                          <option value="NORMAL">Normal / OK</option>
+                          <option value="SHORT_TO_GND">Short to GND</option>
+                          <option value="MISSING_0V">Missing (0V)</option>
+                          <option value="FLUCTUATING">Fluctuating</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="md:hidden flex flex-col gap-2">
+              {inspVoltageRails.map((rail, idx) => (
+                <div key={rail.rail} className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] flex flex-col gap-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <strong className="text-[var(--text-main)]">{rail.rail}</strong>
+                    <span className="text-[11px] font-mono text-[var(--text-dim)]">Exp: {rail.expected}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="Measured (e.g. 0.2V)"
+                      value={rail.measured}
+                      onChange={(e) => {
+                        const copy = [...inspVoltageRails];
+                        copy[idx].measured = e.target.value;
+                        setInspVoltageRails(copy);
+                      }}
+                      className="input-field text-xs"
+                    />
+                    <select
+                      value={rail.status}
+                      onChange={(e) => {
+                        const copy = [...inspVoltageRails];
+                        copy[idx].status = e.target.value;
+                        setInspVoltageRails(copy);
+                      }}
+                      className="input-field text-xs"
+                    >
+                      <option value="NORMAL">Normal / OK</option>
+                      <option value="SHORT_TO_GND">Short to GND</option>
+                      <option value="MISSING_0V">Missing (0V)</option>
+                      <option value="FLUCTUATING">Fluctuating</option>
+                    </select>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div>
@@ -2570,7 +2595,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Faulty Components Identified</label>
               <input
@@ -3375,7 +3400,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
               </div>
 
               {/* Grid Details */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginTop: '16px', fontSize: '12px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 text-xs">
                 {/* Customer Box */}
                 <div style={{ padding: '10px', backgroundColor: '#f8fafc', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
                   <div style={{ fontWeight: 800, fontSize: '11px', textTransform: 'uppercase', color: '#64748b', marginBottom: '4px' }}>
@@ -3420,7 +3445,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
               </div>
 
               {/* Financial Breakdown */}
-              <div style={{ marginTop: '14px', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', textAlign: 'center' }}>
+              <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
                 <div style={{ padding: '10px', backgroundColor: '#eff6ff', borderRadius: '6px', border: '1px solid #bfdbfe' }}>
                   <div style={{ fontSize: '10px', color: '#1e40af', fontWeight: 700, textTransform: 'uppercase' }}>Est. Cost</div>
                   <div style={{ fontSize: '16px', fontWeight: 800, color: '#1e3a8a', marginTop: '2px' }}>
@@ -3713,7 +3738,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
                 </div>
 
                 {/* Customer & Device Information */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '14px', fontSize: '12px' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3.5 text-xs">
                   <div style={{ padding: '10px', backgroundColor: '#faf5ff', borderRadius: '6px', border: '1px solid #f3e8ff' }}>
                     <div style={{ fontWeight: 800, fontSize: '11px', textTransform: 'uppercase', color: '#7e22ce', marginBottom: '4px' }}>
                       Customer Details
@@ -3736,7 +3761,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
                 </div>
 
                 {/* Itemized Table */}
-                <div style={{ marginTop: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+                <div className="mt-4 rounded-md border border-slate-200 overflow-x-auto">
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
                     <thead>
                       <tr style={{ backgroundColor: '#f8fafc', color: '#475569', textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
@@ -3791,8 +3816,8 @@ export const JobDetail: React.FC<JobDetailProps> = ({
                 </div>
 
                 {/* Financial Totals Summary */}
-                <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'flex-end' }}>
-                  <div style={{ width: '280px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                <div className="mt-3.5 flex justify-end">
+                  <div className="w-full sm:w-[280px] flex flex-col gap-1.5 text-xs">
                     <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
                       <span>Parts Subtotal:</span>
                       <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>₹{Number(estimateModalData.quotation.parts_subtotal || estimateModalData.quotation.partsSubtotal || 0).toFixed(2)}</span>
@@ -4178,7 +4203,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
                   </div>
 
                   {/* Customer & Device Information */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '14px', fontSize: '12px' }}>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3.5 text-xs">
                     <div style={{ padding: '10px', backgroundColor: '#f8fafc', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
                       <div style={{ fontWeight: 800, fontSize: '11px', textTransform: 'uppercase', color: '#475569', marginBottom: '4px' }}>
                         Billed To (Customer)
@@ -4207,7 +4232,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
                   </div>
 
                   {/* Itemized Table */}
-                  <div style={{ marginTop: '16px', borderRadius: '6px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+                  <div className="mt-4 rounded-md border border-slate-200 overflow-x-auto">
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
                       <thead>
                         <tr style={{ backgroundColor: '#f8fafc', color: '#475569', textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
@@ -4253,8 +4278,8 @@ export const JobDetail: React.FC<JobDetailProps> = ({
                   </div>
 
                   {/* Financial Totals Summary */}
-                  <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'flex-end' }}>
-                    <div style={{ width: '290px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                  <div className="mt-3.5 flex justify-end">
+                    <div className="w-full sm:w-[290px] flex flex-col gap-1.5 text-xs">
                       <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
                         <span>{isInvoiceGst ? 'Taxable Subtotal:' : 'Items Subtotal:'}</span>
                         <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>₹{Number(invoiceModalData.invoice.subtotal || (Number(invoiceModalData.invoice.subtotal_parts || 0) + Number(invoiceModalData.invoice.subtotal_labor || 0)) || 0).toFixed(2)}</span>

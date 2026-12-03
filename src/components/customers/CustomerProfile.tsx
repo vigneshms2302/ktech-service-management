@@ -403,7 +403,7 @@ export const CustomerProfile: React.FC<CustomerProfileProps> = ({
                 </button>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {devices.map((device) => (
                   <div key={device.id} className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                     <div>
@@ -460,7 +460,7 @@ export const CustomerProfile: React.FC<CustomerProfileProps> = ({
 
       {/* Tab 2: Service Jobs Table */}
       {activeTab === 'jobs' && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div className="card p-0 overflow-x-auto" role="region" tabIndex={0} aria-label="Customer service jobs">
           {jobs.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '30px' }}>
               <Wrench size={32} color="var(--text-dim)" style={{ margin: '0 auto 10px' }} />
@@ -531,7 +531,7 @@ export const CustomerProfile: React.FC<CustomerProfileProps> = ({
 
       {/* Tab 3: Customer Invoices & Bills */}
       {activeTab === 'invoices' && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div className="card p-0 overflow-x-auto" role="region" tabIndex={0} aria-label="Customer invoices and bills">
           {invoicesList.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '36px' }}>
               <Receipt size={32} color="var(--text-dim)" style={{ margin: '0 auto 10px' }} />

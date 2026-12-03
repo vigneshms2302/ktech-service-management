@@ -69,33 +69,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-        paddingTop: '80px',
-        zIndex: 1000,
-      }}
+      className="fixed inset-0 bg-black/75 flex items-start justify-center pt-12 sm:pt-20 px-2.5 sm:px-5 z-[1000] overscroll-contain"
       onClick={onClose}
     >
       <div
-        className="card"
-        style={{
-          width: '640px',
-          maxHeight: '75vh',
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'var(--bg-surface)',
-          padding: '16px',
-          boxShadow: 'var(--shadow-lg)',
-          overflow: 'hidden',
-        }}
+        className="card w-full max-w-[640px] max-h-[80dvh] flex flex-col bg-[var(--bg-surface)] p-3 sm:p-4 shadow-2xl overflow-hidden rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Bar Input */}

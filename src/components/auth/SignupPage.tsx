@@ -556,7 +556,7 @@ export const SignupPage: React.FC = () => {
                   </button>
                 </div>
 
-                <div style={{ marginTop: '12px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '12px' }}>
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div>
                     <span style={{ color: textMuted }}>Admin Username:</span>{' '}
                     <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>{formData.username || 'admin'}</span>

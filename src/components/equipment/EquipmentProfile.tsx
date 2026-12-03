@@ -238,7 +238,7 @@ export const EquipmentProfile: React.FC<EquipmentProfileProps> = ({
       </div>
 
       {/* Service Job History for Equipment */}
-      <div className="card" style={{ marginBottom: '20px' }}>
+      <div className="card mb-5">
         <h2 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Wrench size={16} color="var(--brand-primary)" />
           <span>Service Job History</span>
@@ -249,7 +249,8 @@ export const EquipmentProfile: React.FC<EquipmentProfileProps> = ({
             No service jobs recorded for this equipment yet.
           </p>
         ) : (
-          <table className="ktech-table">
+          <div className="overflow-x-auto" role="region" tabIndex={0} aria-label="Equipment service job history">
+            <table className="ktech-table">
             <thead>
               <tr>
                 <th>Job ID</th>
@@ -291,6 +292,7 @@ export const EquipmentProfile: React.FC<EquipmentProfileProps> = ({
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 

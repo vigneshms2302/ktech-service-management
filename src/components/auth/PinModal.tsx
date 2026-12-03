@@ -49,28 +49,10 @@ export const PinModal: React.FC<PinModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-      }}
+      className="fixed inset-0 bg-black/75 flex items-center justify-center z-[1000] p-3 overscroll-contain"
     >
       <div
-        className="card"
-        style={{
-          width: '320px',
-          backgroundColor: 'var(--bg-surface)',
-          padding: '24px',
-          boxShadow: 'var(--shadow-lg)',
-          textAlign: 'center',
-        }}
+        className="card w-full max-w-[320px] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-2xl text-center rounded-xl"
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

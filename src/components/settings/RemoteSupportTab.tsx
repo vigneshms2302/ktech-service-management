@@ -657,7 +657,7 @@ export const RemoteSupportTab: React.FC = () => {
               <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                 Step 2: Enter Authorization Token provided by Engineer:
               </span>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '8px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <input
                   type="text"
                   placeholder="Engineer / Operator Name (Optional)"

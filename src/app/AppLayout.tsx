@@ -383,7 +383,7 @@ export const AppLayout: React.FC = () => {
   const pendingClaim = subStatus?.latestClaim?.status === 'PENDING';
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white dark:bg-[#212121] text-[#0d0d0d] dark:text-[#ececec] transition-colors duration-200">
+    <div className="flex h-dvh w-full overflow-hidden bg-white dark:bg-[#212121] text-[#0d0d0d] dark:text-[#ececec] transition-colors duration-200">
       {/* Sidebar Navigation (Collapsible on Desktop, Modal Drawer on Mobile) */}
       <Sidebar
         isOpen={isSidebarOpen}
@@ -402,55 +402,55 @@ export const AppLayout: React.FC = () => {
       />
 
       {/* Main App Workspace */}
-      <div className="flex flex-col flex-1 h-full overflow-hidden">
+      <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
         {/* Top Subscription / Trial Banner */}
         {isTrial && daysRemaining > 0 && !pendingClaim && (
-          <div className="bg-[#064e3b] border-b border-emerald-500/30 text-[#ecfdf5] px-4 py-1.5 text-xs flex items-center justify-between font-medium z-30">
-            <div className="flex items-center gap-2">
-              <Sparkles size={14} className="text-[#34d399]" />
-              <span>
-                <strong>14-Day Free Trial Active:</strong> You have {daysRemaining} days remaining. All features and seats unlocked.
+          <div className="bg-[#064e3b] border-b border-emerald-500/30 text-[#ecfdf5] px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 font-medium z-30">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Sparkles size={13} className="text-[#34d399] shrink-0" />
+              <span className="truncate sm:whitespace-normal">
+                <strong>14-Day Trial:</strong> {daysRemaining} days left — all features unlocked.
               </span>
             </div>
             <Link
               to="/checkout/annual"
-              className="flex items-center gap-1.5 text-white bg-[#10a37f] px-3 py-1 rounded-full text-[11px] font-bold no-underline shadow-sm"
+              className="flex items-center justify-center gap-1 text-white bg-[#10a37f] px-3 py-1 rounded-full text-[11px] font-bold no-underline shadow-sm shrink-0 self-start sm:self-auto"
             >
-              Upgrade to Annual Pro (₹14,999/yr) <ArrowRight size={12} />
+              Upgrade Pro (₹14,999/yr) <ArrowRight size={11} />
             </Link>
           </div>
         )}
 
         {isExpired && !pendingClaim && (
-          <div className="bg-[#7f1d1d] border-b border-red-500/40 text-[#fef2f2] px-4 py-1.5 text-xs flex items-center justify-between font-medium z-30">
-            <div className="flex items-center gap-2">
-              <AlertTriangle size={14} className="text-red-300" />
-              <span>
-                <strong>Subscription Expired:</strong> Your repair jobs and customer records are preserved. Please renew to continue full operations.
+          <div className="bg-[#7f1d1d] border-b border-red-500/40 text-[#fef2f2] px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 font-medium z-30">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <AlertTriangle size={13} className="text-red-300 shrink-0" />
+              <span className="truncate sm:whitespace-normal">
+                <strong>Subscription Expired:</strong> Records saved. Renew to resume operations.
               </span>
             </div>
             <Link
               to="/checkout/annual"
-              className="flex items-center gap-1.5 text-white bg-red-600 px-3 py-1 rounded-full text-[11px] font-bold no-underline"
+              className="flex items-center justify-center gap-1 text-white bg-red-600 px-3 py-1 rounded-full text-[11px] font-bold no-underline shrink-0 self-start sm:self-auto"
             >
-              Renew Annual Subscription <ArrowRight size={12} />
+              Renew Annual Plan <ArrowRight size={11} />
             </Link>
           </div>
         )}
 
         {pendingClaim && (
-          <div className="bg-[#78350f] border-b border-amber-500/40 text-[#fffbeb] px-4 py-1.5 text-xs flex items-center justify-between font-medium z-30">
-            <div className="flex items-center gap-2">
-              <Clock size={14} className="text-amber-300" />
-              <span>
-                <strong>GPay Payment Verification Pending:</strong> Reference {subStatus?.latestClaim?.upiTransactionId} is under review by K-Connect admin.
+          <div className="bg-[#78350f] border-b border-amber-500/40 text-[#fffbeb] px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-medium z-30">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Clock size={13} className="text-amber-300 shrink-0" />
+              <span className="truncate sm:whitespace-normal">
+                <strong>GPay Verification Pending:</strong> Ref {subStatus?.latestClaim?.upiTransactionId} under review.
               </span>
             </div>
             <Link
               to="/checkout/annual"
-              className="text-amber-200 text-[11px] font-bold underline"
+              className="text-amber-200 text-[11px] font-bold underline shrink-0"
             >
-              View Verification Status &rarr;
+              View Status &rarr;
             </Link>
           </div>
         )}
@@ -467,9 +467,12 @@ export const AppLayout: React.FC = () => {
           onNewJob={() => handleOpenNewJob()}
         />
 
-        <main className="flex-1 overflow-hidden bg-white dark:bg-[#212121] flex flex-col relative transition-colors duration-200">
+        <main className="flex-1 min-w-0 overflow-hidden bg-white dark:bg-[#212121] flex flex-col relative transition-colors duration-200">
           {/* Main Content Area: Responsive padding with room for mobile bottom nav */}
-          <div className="flex-1 overflow-y-auto w-full flex flex-col items-center px-3 sm:px-6 pt-3 sm:pt-5 pb-24 md:pb-6">
+          <div
+            className="flex-1 overflow-y-auto w-full flex flex-col items-center px-3 sm:px-6 pt-3 sm:pt-5 pb-24 md:pb-6"
+            style={{ scrollPaddingBottom: '6rem' }}
+          >
             <div className="w-full max-w-6xl flex-1 flex flex-col">
               {renderContent()}
             </div>
