@@ -126,16 +126,8 @@ export const EquipmentProfile: React.FC<EquipmentProfileProps> = ({
       </div>
 
       {/* Equipment Card */}
-      <div
-        className="card"
-        style={{
-          marginBottom: '20px',
-          display: 'grid',
-          gridTemplateColumns: '2fr 1fr',
-          gap: '24px',
-        }}
-      >
-        <div>
+      <div className="card mb-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
             <div
               style={{
@@ -227,7 +219,7 @@ export const EquipmentProfile: React.FC<EquipmentProfileProps> = ({
         </div>
 
         {/* Right Actions */}
-        <div style={{ borderLeft: '1px solid var(--border-color)', paddingLeft: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="border-t pt-4 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-5 border-[var(--border-color)] flex flex-col justify-between gap-3">
           <div>
             <div style={{ fontSize: '12px', color: 'var(--text-dim)', marginBottom: '4px' }}>SERVICE HISTORY</div>
             <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-primary)' }}>{jobs.length}</div>

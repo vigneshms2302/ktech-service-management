@@ -544,14 +544,14 @@ export const SpecializedWorkspace: React.FC = () => {
 
       {/* MODAL: ADD REFURB PRODUCT */}
       {showAddRefurbModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border-color)', maxWidth: '480px', width: '100%', padding: '20px' }}>
+        <div className="fixed inset-0 bg-black/60 flex items-end sm:items-center justify-center z-[1000] p-2 sm:p-5 overscroll-contain">
+          <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] max-w-[480px] w-full p-4 sm:p-5 max-h-[92dvh] overflow-y-auto">
             <h3 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 800, color: 'var(--text-main)' }}>
               Add Refurbished Laptop / Desktop
             </h3>
 
-            <form onSubmit={handleCreateRefurb} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <form onSubmit={handleCreateRefurb} className="flex flex-col gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Equipment Type</label>
                   <select
@@ -596,7 +596,7 @@ export const SpecializedWorkspace: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Brand *</label>
                   <input
@@ -630,7 +630,7 @@ export const SpecializedWorkspace: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Serial Number (Optional)</label>
                   <input
@@ -671,7 +671,7 @@ export const SpecializedWorkspace: React.FC = () => {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Acquisition ₹</label>
                   <input

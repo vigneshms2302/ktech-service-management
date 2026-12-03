@@ -784,13 +784,13 @@ export const InventoryWorkspace: React.FC = () => {
 
       {/* MODAL: ADD STOCK ITEM */}
       {showAddModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border-color)', maxWidth: '550px', width: '100%', padding: '20px', maxHeight: '90vh', overflowY: 'auto' }}>
+        <div className="fixed inset-0 bg-black/60 flex items-end sm:items-center justify-center z-[1000] p-2 sm:p-5 overscroll-contain">
+          <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] max-w-[550px] w-full p-4 sm:p-5 max-h-[92dvh] overflow-y-auto">
             <h3 style={{ margin: '0 0 14px 0', fontSize: '16px', fontWeight: 800, color: 'var(--text-main)' }}>
               Add New Inventory Spare Part / Item
             </h3>
 
-            <form onSubmit={handleCreateItem} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <form onSubmit={handleCreateItem} className="flex flex-col gap-3">
               <div>
                 <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Item Name / Description *</label>
                 <input
@@ -803,18 +803,18 @@ export const InventoryWorkspace: React.FC = () => {
                   onBlur={() => setNewItemName(autoCorrectHardwareText(newItemName))}
                   spellCheck={true}
                   autoCorrect="on"
-                  style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                  className="input-field mt-1"
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Category *</label>
                   <select
                     required
                     value={newItemCategory}
                     onChange={(e) => setNewItemCategory(e.target.value)}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   >
                     <option value="">Select Category</option>
                     {categories.map((c) => (
@@ -834,7 +834,7 @@ export const InventoryWorkspace: React.FC = () => {
                       onBlur={() => setCustomCategoryName(autoCorrectTitle(customCategoryName))}
                       spellCheck={true}
                       autoCorrect="on"
-                      style={{ width: '100%', marginTop: '4px', padding: '6px 8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '11px' }}
+                      className="input-field mt-1.5"
                       autoFocus
                     />
                   )}
@@ -845,7 +845,7 @@ export const InventoryWorkspace: React.FC = () => {
                   <select
                     value={newItemType}
                     onChange={(e) => setNewItemType(e.target.value)}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   >
                     <option value="NEW_SPARE_PART">New Spare Part</option>
                     <option value="USED_PART">Used Part</option>
@@ -864,21 +864,21 @@ export const InventoryWorkspace: React.FC = () => {
                       onBlur={() => setCustomItemType(autoCorrectTitle(customItemType))}
                       spellCheck={true}
                       autoCorrect="on"
-                      style={{ width: '100%', marginTop: '4px', padding: '6px 8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '11px' }}
+                      className="input-field mt-1.5"
                       autoFocus
                     />
                   )}
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Cost Price ₹</label>
                   <input
                     type="number"
                     value={newItemCost || ''}
                     onChange={(e) => setNewItemCost(Number(e.target.value))}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   />
                 </div>
 
@@ -889,19 +889,19 @@ export const InventoryWorkspace: React.FC = () => {
                     required
                     value={newItemPrice || ''}
                     onChange={(e) => setNewItemPrice(Number(e.target.value))}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Initial Quantity</label>
                   <input
                     type="number"
                     value={newItemQty}
                     onChange={(e) => setNewItemQty(Number(e.target.value))}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   />
                 </div>
 
@@ -911,12 +911,12 @@ export const InventoryWorkspace: React.FC = () => {
                     type="number"
                     value={newItemMinStock}
                     onChange={(e) => setNewItemMinStock(Number(e.target.value))}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Serial Number (Optional)</label>
                   <input
@@ -924,7 +924,7 @@ export const InventoryWorkspace: React.FC = () => {
                     placeholder="e.g. SN-8921389"
                     value={newItemSerial}
                     onChange={(e) => setNewItemSerial(e.target.value)}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   />
                 </div>
 
@@ -935,18 +935,18 @@ export const InventoryWorkspace: React.FC = () => {
                     placeholder="e.g. 847330"
                     value={newItemHsn}
                     onChange={(e) => setNewItemHsn(e.target.value)}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Warehouse Location</label>
                   <select
                     value={newItemLocation}
                     onChange={(e) => setNewItemLocation(e.target.value)}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   >
                     <option value="">Select Location (Optional)</option>
                     {locations.map((loc) => (
@@ -962,7 +962,7 @@ export const InventoryWorkspace: React.FC = () => {
                   <select
                     value={newItemSupplier}
                     onChange={(e) => setNewItemSupplier(e.target.value)}
-                    style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                    className="input-field mt-1"
                   >
                     <option value="">Select Supplier (Optional)</option>
                     {suppliers.map((sup) => (
@@ -974,17 +974,19 @@ export const InventoryWorkspace: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '10px' }}>
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-2 pt-3 border-t border-[var(--border-color)]">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  style={{ padding: '7px 14px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px', cursor: 'pointer' }}
+                  className="btn btn-secondary w-full sm:w-auto justify-center"
+                  style={{ minHeight: '42px' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '7px 16px', borderRadius: '6px', backgroundColor: 'var(--brand-primary)', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                  className="btn btn-primary w-full sm:w-auto justify-center font-bold"
+                  style={{ minHeight: '42px' }}
                 >
                   Save Item
                 </button>
@@ -1073,14 +1075,14 @@ export const InventoryWorkspace: React.FC = () => {
 
       {/* MODAL: SALVAGE INTAKE */}
       {showSalvageIntakeModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border-color)', maxWidth: '480px', width: '100%', padding: '20px' }}>
+        <div className="fixed inset-0 bg-black/60 flex items-end sm:items-center justify-center z-[1000] p-2 sm:p-5 overscroll-contain">
+          <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] max-w-[480px] w-full p-4 sm:p-5 max-h-[92dvh] overflow-y-auto">
             <h3 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 800, color: '#fb923c' }}>
               Intake Scrap / Salvage Device
             </h3>
 
-            <form onSubmit={handleSalvageIntake} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <form onSubmit={handleSalvageIntake} className="flex flex-col gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Brand *</label>
                   <input
@@ -1105,7 +1107,7 @@ export const InventoryWorkspace: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Equipment Type</label>
                   <select
@@ -1169,7 +1171,7 @@ export const InventoryWorkspace: React.FC = () => {
                 )}
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Acquisition Cost ₹</label>
                   <input
@@ -1214,8 +1216,8 @@ export const InventoryWorkspace: React.FC = () => {
 
       {/* MODAL: HARVEST COMPONENTS */}
       {showHarvestModal && selectedSalvageDevice && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-          <div style={{ backgroundColor: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border-color)', maxWidth: '480px', width: '100%', padding: '20px' }}>
+        <div className="fixed inset-0 bg-black/60 flex items-end sm:items-center justify-center z-[1000] p-2 sm:p-5 overscroll-contain">
+          <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] max-w-[480px] w-full p-4 sm:p-5 max-h-[92dvh] overflow-y-auto">
             <h3 style={{ margin: '0 0 6px 0', fontSize: '15px', fontWeight: 800, color: '#fb923c' }}>
               Harvest Component from {selectedSalvageDevice.salvage_code as string}
             </h3>
@@ -1223,7 +1225,7 @@ export const InventoryWorkspace: React.FC = () => {
               {selectedSalvageDevice.brand as string} {selectedSalvageDevice.model_name as string}
             </div>
 
-            <form onSubmit={handleHarvestComponents} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <form onSubmit={handleHarvestComponents} className="flex flex-col gap-3">
               <div>
                 <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Component Name *</label>
                 <input
@@ -1236,11 +1238,11 @@ export const InventoryWorkspace: React.FC = () => {
                   onBlur={() => setHarvestPartName(autoCorrectHardwareText(harvestPartName))}
                   spellCheck={true}
                   autoCorrect="on"
-                  style={{ width: '100%', marginTop: '4px', padding: '8px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', fontSize: '12px' }}
+                  className="input-field mt-1"
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)' }}>Category *</label>
                   <select

@@ -871,7 +871,7 @@ export const ShopSettingsModal: React.FC<ShopSettingsModalProps> = ({ isOpen, on
                     Create New Staff User
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-dim)' }}>FULL NAME *</label>
                       <input
@@ -897,7 +897,7 @@ export const ShopSettingsModal: React.FC<ShopSettingsModalProps> = ({ isOpen, on
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-dim)' }}>STAFF ROLE *</label>
                       <select
@@ -924,7 +924,7 @@ export const ShopSettingsModal: React.FC<ShopSettingsModalProps> = ({ isOpen, on
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-dim)' }}>PASSWORD (DEFAULT: kconnect123)</label>
                       <input

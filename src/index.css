@@ -461,6 +461,24 @@ select optgroup {
   font-weight: 400;
 }
 
+textarea.input-field,
+textarea.ktech-input {
+  height: auto;
+  min-height: 76px;
+  padding: 10px 14px;
+  resize: vertical;
+}
+
+@media (max-width: 640px) {
+  .input-field,
+  .ktech-input {
+    min-height: 44px;
+    height: auto;
+    padding: 10px 12px;
+    font-size: max(1rem, 1em);
+  }
+}
+
 /* Crafted Field Group with Icon Adornments */
 .ktech-field {
   display: flex;

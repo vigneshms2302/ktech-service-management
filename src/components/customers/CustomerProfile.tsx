@@ -136,17 +136,9 @@ export const CustomerProfile: React.FC<CustomerProfileProps> = ({
       </div>
 
       {/* Profile Overview Card */}
-      <div
-        className="card"
-        style={{
-          marginBottom: '20px',
-          display: 'grid',
-          gridTemplateColumns: '2fr 1fr',
-          gap: '24px',
-        }}
-      >
+      <div className="card mb-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Customer Info */}
-        <div>
+        <div className="lg:col-span-2">
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
             <div
               style={{
@@ -227,7 +219,7 @@ export const CustomerProfile: React.FC<CustomerProfileProps> = ({
         </div>
 
         {/* Right: Quick Stats & Actions */}
-        <div style={{ borderLeft: '1px solid var(--border-color)', paddingLeft: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="border-t pt-4 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-5 border-[var(--border-color)] flex flex-col justify-between">
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', textAlign: 'center' }}>
             <div style={{ padding: '8px', backgroundColor: 'var(--bg-app)', borderRadius: '6px' }}>
               <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-primary)' }}>{devices.length}</div>

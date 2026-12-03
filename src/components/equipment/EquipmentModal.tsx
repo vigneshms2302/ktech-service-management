@@ -168,60 +168,35 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '20px',
-      }}
+      className="fixed inset-0 bg-black/75 flex items-end sm:items-center justify-center z-[1000] p-2 sm:p-5 overscroll-contain"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="equipment-modal-title"
     >
       <div
-        className="card"
-        style={{
-          width: '560px',
-          maxHeight: '92vh',
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'var(--bg-surface)',
-          padding: '22px',
-          boxShadow: 'var(--shadow-lg)',
-          overflow: 'hidden',
-        }}
+        className="card w-full max-w-[560px] max-h-[92dvh] flex flex-col bg-[var(--bg-surface)] p-4 sm:p-6 shadow-2xl overflow-hidden rounded-xl"
       >
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexShrink: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '6px',
-                backgroundColor: 'rgba(2, 132, 199, 0.15)',
-                color: 'var(--brand-primary)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+        <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-[var(--border-color)] shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-md bg-sky-500/15 text-[var(--brand-primary)] flex items-center justify-center shrink-0">
               <Laptop size={18} />
             </div>
-            <div>
-              <span style={{ fontWeight: 700, fontSize: '15px' }}>Register Equipment</span>
+            <div className="min-w-0">
+              <h2 id="equipment-modal-title" className="font-bold text-sm sm:text-base m-0 truncate text-[var(--text-main)]">
+                Register Equipment
+              </h2>
               {customerName && (
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Customer: {customerName}</div>
+                <div className="text-[11px] text-[var(--text-muted)] truncate">Customer: {customerName}</div>
               )}
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            style={{ background: 'transparent', border: 'none', color: 'var(--text-dim)', cursor: 'pointer', padding: '4px' }}
+            aria-label="Close equipment form"
+            className="p-2 -mr-1.5 rounded-lg bg-transparent border-none text-[var(--text-dim)] hover:text-[var(--text-main)] cursor-pointer flex items-center justify-center shrink-0"
+            style={{ minWidth: '40px', minHeight: '40px' }}
           >
             <X size={18} />
           </button>
@@ -246,17 +221,17 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
               <span>Customer already has similar equipment registered:</span>
             </div>
             {duplicates.map((dup) => (
-              <div key={dup.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg-app)', padding: '4px 8px', borderRadius: '4px', marginTop: '4px' }}>
-                <span><strong>{dup.brand} {dup.modelName}</strong> ({dup.equipmentType}) {dup.serialNumber ? `SN: ${dup.serialNumber}` : ''}</span>
+              <div key={dup.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[var(--bg-app)] p-2 rounded mt-1">
+                <span className="text-xs break-words"><strong>{dup.brand} {dup.modelName}</strong> ({dup.equipmentType}) {dup.serialNumber ? `SN: ${dup.serialNumber}` : ''}</span>
                 {onSelectExisting && (
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary w-full sm:w-auto justify-center"
                     onClick={() => {
                       onSelectExisting(dup.id);
                       onClose();
                     }}
-                    style={{ padding: '2px 6px', fontSize: '10px' }}
+                    style={{ padding: '4px 10px', fontSize: '11px', minHeight: '34px' }}
                   >
                     Select This
                   </button>
@@ -268,6 +243,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
 
         {error && (
           <div
+            role="alert"
             style={{
               padding: '8px 12px',
               borderRadius: '6px',
@@ -282,13 +258,13 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '14px', paddingRight: '2px' }}>
+        <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 flex flex-col gap-3.5 pr-1 overscroll-contain">
           {/* 1. Category Selection Chips */}
           <div>
             <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px', letterSpacing: '0.03em' }}>
               EQUIPMENT TYPE *
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {SIMPLE_CATEGORIES.map((cat) => {
                 const isSelected = category === cat.id;
                 return (
@@ -350,7 +326,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
           )}
 
           {/* 2. Brand & Model */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
                 BRAND / MAKE *
@@ -436,7 +412,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
           </div>
 
           {/* 3. Serial / IMEI & Color */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
                 {category === 'MOBILE' ? 'IMEI / SERIAL NUMBER' : 'SERIAL NUMBER / SERVICE TAG'}
@@ -514,18 +490,20 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({
           </div>
 
           {/* Form Actions */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px', paddingTop: '12px', borderTop: '1px solid var(--border-color)', flexShrink: 0 }}>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 mt-1.5 pt-3 border-t border-[var(--border-color)] shrink-0">
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-secondary w-full sm:w-auto justify-center"
               onClick={onClose}
+              style={{ minHeight: '44px' }}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary w-full sm:w-auto justify-center font-semibold"
               disabled={isLoading}
+              style={{ minHeight: '44px' }}
             >
               {isLoading ? 'Saving Equipment...' : 'Register Equipment'}
             </button>

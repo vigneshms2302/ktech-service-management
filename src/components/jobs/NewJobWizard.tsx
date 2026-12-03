@@ -752,7 +752,7 @@ export const NewJobWizard: React.FC<NewJobWizardProps> = ({
                 INITIAL HARDWARE ADMISSION CONDITION:
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
                   <label style={{ display: 'block', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>Power Status</label>
                   <select
@@ -984,7 +984,7 @@ export const NewJobWizard: React.FC<NewJobWizardProps> = ({
             </div>
 
             {/* Advance Deposit & Delivery Estimate */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', paddingTop: '10px', borderTop: '1px solid var(--border-color)' }}>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5 border-t border-[var(--border-color)]">
               <div>
                 <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
                   ESTIMATED CHARGE (₹)
@@ -1121,7 +1121,7 @@ export const NewJobWizard: React.FC<NewJobWizardProps> = ({
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div style={{ padding: '8px 12px', backgroundColor: 'var(--bg-app)', borderRadius: '6px' }}>
                   <span style={{ color: 'var(--text-muted)' }}>Estimated Cost: </span>
                   <strong>₹{estimatedCost.toFixed(2)}</strong>
@@ -1339,7 +1339,7 @@ export const NewJobWizard: React.FC<NewJobWizardProps> = ({
               </div>
 
               {/* Customer & Equipment 2-col info */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '12px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3">
                 <div style={{ border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px' }}>
                   <div style={{ fontWeight: 700, fontSize: '11px', color: '#64748b', textTransform: 'uppercase', marginBottom: '4px' }}>Customer Details</div>
                   <div style={{ fontWeight: 700, fontSize: '13px' }}>{selectedCustomer.fullName}</div>
@@ -1368,7 +1368,7 @@ export const NewJobWizard: React.FC<NewJobWizardProps> = ({
               </div>
 
               {/* Financials Strip */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px', marginBottom: '14px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 border border-slate-300 rounded-md p-2.5 mb-3.5">
                 <div>
                   <span style={{ color: '#64748b' }}>Estimated Service Cost: </span>
                   <strong>₹{estimatedCost.toFixed(2)}</strong>

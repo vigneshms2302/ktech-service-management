@@ -288,42 +288,28 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '20px',
-      }}
+      className="fixed inset-0 bg-black/75 flex items-end sm:items-center justify-center z-[1000] p-2 sm:p-5 overscroll-contain"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="customer-modal-title"
     >
       <div
-        className="card"
-        style={{
-          width: '560px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'var(--bg-surface)',
-          padding: '24px',
-          boxShadow: 'var(--shadow-lg)',
-          overflow: 'hidden',
-        }}
+        className="card w-full max-w-[560px] max-h-[92dvh] flex flex-col bg-[var(--bg-surface)] p-4 sm:p-6 shadow-2xl overflow-hidden rounded-xl"
       >
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexShrink: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <User size={18} color="var(--brand-primary)" />
-            <span style={{ fontWeight: 700, fontSize: '16px' }}>{customerToEdit ? 'Edit Customer Details' : 'Add New Customer'}</span>
+        <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-[var(--border-color)] shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <User size={18} color="var(--brand-primary)" className="shrink-0" />
+            <h2 id="customer-modal-title" className="font-bold text-base m-0 truncate text-[var(--text-main)]">
+              {customerToEdit ? 'Edit Customer Details' : 'Add New Customer'}
+            </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            style={{ background: 'transparent', border: 'none', color: 'var(--text-dim)', cursor: 'pointer' }}
+            aria-label="Close customer form"
+            className="p-2 -mr-1.5 rounded-lg bg-transparent border-none text-[var(--text-dim)] hover:text-[var(--text-main)] cursor-pointer flex items-center justify-center shrink-0"
+            style={{ minWidth: '40px', minHeight: '40px' }}
           >
             <X size={18} />
           </button>
@@ -339,7 +325,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               border: '1px solid var(--color-warning)',
               color: 'var(--text-main)',
               fontSize: '12px',
-              marginBottom: '16px',
+              marginBottom: '12px',
               flexShrink: 0,
             }}
           >
@@ -351,27 +337,20 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               {duplicates.map((dup) => (
                 <div
                   key={dup.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    backgroundColor: 'var(--bg-app)',
-                    padding: '6px 10px',
-                    borderRadius: '4px',
-                  }}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[var(--bg-app)] p-2 rounded"
                 >
-                  <div>
+                  <div className="text-xs break-words">
                     <strong>{dup.fullName}</strong> — {dup.primaryPhone} ({dup.customerCode})
                   </div>
                   {onSelectExisting && (
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className="btn btn-primary w-full sm:w-auto justify-center"
                       onClick={() => {
                         onSelectExisting(dup.id);
                         onClose();
                       }}
-                      style={{ padding: '3px 8px', fontSize: '11px' }}
+                      style={{ padding: '4px 10px', fontSize: '11px', minHeight: '34px' }}
                     >
                       Use This Customer
                     </button>
@@ -384,13 +363,15 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
         {error && (
           <div
+            role="alert"
             style={{
               padding: '8px 12px',
               borderRadius: '6px',
               backgroundColor: 'var(--color-danger-bg)',
               color: 'var(--color-danger)',
               fontSize: '12px',
-              marginBottom: '14px',
+              marginBottom: '12px',
+              flexShrink: 0,
             }}
           >
             {error}
@@ -398,15 +379,18 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         )}
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} style={{ overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '14px', paddingRight: '4px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+        <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 flex flex-col gap-3.5 pr-1 overscroll-contain">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+              <label htmlFor="customerFullNameInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                 FULL NAME *
               </label>
               <input
                 id="customerFullNameInput"
+                name="fullName"
                 type="text"
+                autoComplete="name"
+                enterKeyHint="next"
                 className={`input-field ${fullNameError ? 'input-error' : ''}`}
                 value={fullName}
                 onChange={(e) => {
@@ -427,13 +411,17 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+              <label htmlFor="customerPhoneInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                 PRIMARY PHONE NUMBER *
-                {isCheckingDupes && <span style={{ fontSize: '10px', color: 'var(--text-dim)', fontWeight: 400 }}> (checking duplicates...)</span>}
+                {isCheckingDupes && <span className="text-[10px] text-[var(--text-dim)] font-normal"> (checking...)</span>}
               </label>
               <input
                 id="customerPhoneInput"
+                name="primaryPhone"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                enterKeyHint="next"
                 className={`input-field ${phoneError ? 'input-error' : ''}`}
                 value={primaryPhone}
                 onChange={(e) => { handlePhoneChange(e.target.value); if (e.target.value.trim()) setPhoneError(false); }}
@@ -444,13 +432,18 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+              <label htmlFor="customerSecondaryPhoneInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                 SECONDARY / WHATSAPP PHONE
               </label>
               <input
+                id="customerSecondaryPhoneInput"
+                name="secondaryPhone"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                enterKeyHint="next"
                 className="input-field"
                 value={secondaryPhone}
                 onChange={(e) => setSecondaryPhone(e.target.value)}
@@ -460,12 +453,17 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+              <label htmlFor="customerEmailInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                 EMAIL ADDRESS
               </label>
               <input
                 id="customerEmailInput"
+                name="email"
                 type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                enterKeyHint="next"
                 className={`input-field ${emailError ? 'input-error' : ''}`}
                 value={email}
                 onChange={(e) => {
@@ -480,12 +478,14 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+              <label htmlFor="customerTypeSelect" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                 CUSTOMER TYPE
               </label>
               <select
+                id="customerTypeSelect"
+                name="customerType"
                 className="input-field"
                 value={selectedTypeOption}
                 onChange={(e) => {
@@ -508,8 +508,8 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               {selectedTypeOption === 'OTHER' && (
                 <input
                   type="text"
-                  className="input-field"
-                  style={{ marginTop: '6px' }}
+                  name="customCustomerType"
+                  className="input-field mt-1.5"
                   placeholder="e.g. Government, VIP Client, AMC Partner"
                   value={customCustomerType}
                   onChange={(e) => setCustomCustomerType(e.target.value)}
@@ -523,12 +523,15 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+              <label htmlFor="customerGstinInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                 GSTIN (IF APPLICABLE)
               </label>
               <input
                 id="customerGstinInput"
+                name="gstin"
                 type="text"
+                autoCapitalize="characters"
+                spellCheck={false}
                 className={`input-field ${gstinError ? 'input-error' : ''}`}
                 value={gstin}
                 onChange={(e) => {
@@ -543,11 +546,14 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
           {/* Address */}
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+            <label htmlFor="customerAddressInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
               STREET ADDRESS
             </label>
             <input
+              id="customerAddressInput"
+              name="addressLine1"
               type="text"
+              autoComplete="street-address"
               className="input-field"
               value={addressLine1}
               onChange={(e) => setAddressLine1(e.target.value)}
@@ -559,13 +565,16 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+              <label htmlFor="customerCityInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                 CITY
               </label>
               <input
+                id="customerCityInput"
+                name="city"
                 type="text"
+                autoComplete="address-level2"
                 className="input-field"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
@@ -577,11 +586,14 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+              <label htmlFor="customerStateInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                 STATE
               </label>
               <input
+                id="customerStateInput"
+                name="state"
                 type="text"
+                autoComplete="address-level1"
                 className="input-field"
                 value={state}
                 onChange={(e) => setState(e.target.value)}
@@ -593,11 +605,16 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+              <label htmlFor="customerPincodeInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
                 PINCODE
               </label>
               <input
+                id="customerPincodeInput"
+                name="pincode"
                 type="text"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                enterKeyHint="next"
                 className="input-field"
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value)}
@@ -608,35 +625,39 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+            <label htmlFor="customerNotesInput" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
               INTERNAL RECEPTION NOTES
             </label>
             <textarea
+              id="customerNotesInput"
+              name="notes"
               className="input-field"
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               onKeyDown={(e) => handleAutoCorrectKeyDown(e, notes, setNotes)}
               onBlur={() => setNotes(autoCorrectGeneralText(notes))}
-              placeholder="Special instructions, referral info, VIP customer preferences..."
+              placeholder="Special instructions, referral info, VIP preferences..."
               spellCheck={true}
               autoCorrect="on"
             />
           </div>
 
           {/* Footer Actions */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border-color)', flexShrink: 0 }}>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 mt-2 pt-3 border-t border-[var(--border-color)] shrink-0">
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-secondary w-full sm:w-auto justify-center"
               onClick={onClose}
+              style={{ minHeight: '44px' }}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary w-full sm:w-auto justify-center font-semibold"
               disabled={isLoading}
+              style={{ minHeight: '44px' }}
             >
               {isLoading ? (customerToEdit ? 'Saving Changes...' : 'Creating Record...') : (customerToEdit ? 'Save Changes' : 'Save & Continue')}
             </button>
