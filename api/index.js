@@ -93666,7 +93666,9 @@ var updateJobSchema = external_exports.object({
 });
 var updateJobStatusSchema = external_exports.object({
   newStatus: external_exports.string().min(1, "New status is required"),
-  notes: external_exports.string().optional()
+  notes: external_exports.string().optional(),
+  reasonOrNotes: external_exports.string().optional(),
+  assignedTechnicianId: external_exports.string().optional().nullable()
 });
 var jobInspectionSchema = external_exports.object({
   powerStatus: external_exports.string().optional(),
@@ -93674,14 +93676,27 @@ var jobInspectionSchema = external_exports.object({
   motherboardStatus: external_exports.string().optional().nullable(),
   bodyCondition: external_exports.string().optional().nullable(),
   waterDamage: external_exports.boolean().optional(),
+  waterDamageDetected: external_exports.boolean().optional(),
   shortCircuit: external_exports.boolean().optional(),
-  notes: external_exports.string().optional().nullable()
+  shortCircuitDetected: external_exports.boolean().optional(),
+  notes: external_exports.string().optional().nullable(),
+  inspectionNotes: external_exports.string().optional().nullable(),
+  checklistItems: external_exports.array(external_exports.object({ name: external_exports.string(), isChecked: external_exports.boolean() })).optional(),
+  transitionToUnderInspection: external_exports.boolean().optional()
 });
 var jobDiagnosisSchema = external_exports.object({
-  rootCause: external_exports.string().min(1, "Root cause analysis is required"),
-  voltageRails: external_exports.record(external_exports.string(), external_exports.any()).optional().nullable(),
+  rootCause: external_exports.string().optional(),
+  rootCauseAnalysis: external_exports.string().optional(),
+  faultCategory: external_exports.string().optional().nullable(),
+  voltageRails: external_exports.any().optional().nullable(),
+  voltageRailsChecked: external_exports.any().optional().nullable(),
   faultyComponents: external_exports.string().optional().nullable(),
-  recommendedAction: external_exports.string().optional().nullable()
+  faultyComponentsIdentified: external_exports.string().optional().nullable(),
+  recommendedAction: external_exports.string().optional().nullable(),
+  diagnosticOutcome: external_exports.string().optional().nullable(),
+  transitionStatus: external_exports.boolean().optional()
+}).refine((data) => Boolean(data.rootCause && data.rootCause.trim() || data.rootCauseAnalysis && data.rootCauseAnalysis.trim()), {
+  message: "Root cause analysis is required"
 });
 var createCustomerSchema = external_exports.object({
   fullName: external_exports.string().min(1, "Full name is required"),
@@ -93993,9 +94008,10 @@ authRouter.post("/pin", validateBody(pinLoginSchema), async (req, res) => {
       args: [user.role_id]
     });
     const permissions2 = permRes.rows.map((r) => r.code);
+    const resolvedShopId = String(user.shop_id);
     const token = generateToken({
       userId: String(user.id),
-      shopId,
+      shopId: resolvedShopId,
       username: String(user.username),
       fullName: String(user.full_name),
       roleId: String(user.role_id),
@@ -94006,7 +94022,7 @@ authRouter.post("/pin", validateBody(pinLoginSchema), async (req, res) => {
       token,
       user: {
         id: user.id,
-        shopId,
+        shopId: resolvedShopId,
         shopName: user.shop_name,
         username: user.username,
         fullName: user.full_name,
@@ -94135,6 +94151,82 @@ authRouter.post("/users", authenticateToken, validateBody(createUserSchema), asy
       ]
     });
     res.json({ success: true, data: { id: userId, username: cleanUsername, fullName, roleId, email: cleanEmail } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+authRouter.put("/users/:id", authenticateToken, async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const { fullName, roleId, password, pinCode, phone, email: email3 } = req.body;
+    const client = getClient();
+    const existing = await client.execute({
+      sql: `SELECT id FROM users WHERE id = ? AND shop_id = ?`,
+      args: [id, shopId]
+    });
+    if (existing.rows.length === 0) {
+      res.status(404).json({ success: false, error: "Staff member not found." });
+      return;
+    }
+    const updates = [];
+    const args = [];
+    if (fullName !== void 0) {
+      updates.push("full_name = ?");
+      args.push(String(fullName).trim());
+    }
+    if (roleId !== void 0) {
+      updates.push("role_id = ?");
+      args.push(String(roleId));
+    }
+    if (phone !== void 0) {
+      updates.push("phone = ?");
+      args.push(phone ? String(phone).trim() : null);
+    }
+    if (email3 !== void 0) {
+      updates.push("email = ?");
+      args.push(email3 && String(email3).trim() ? String(email3).trim().toLowerCase() : null);
+    }
+    if (pinCode !== void 0 && String(pinCode).trim()) {
+      updates.push("pin_code = ?");
+      args.push(String(pinCode).trim());
+    }
+    if (password !== void 0 && String(password).trim()) {
+      const pwd = String(password).trim();
+      updates.push("password_hash = ?", "encrypted_recovery_password = ?");
+      args.push(hashPassword(pwd), encryptSecret(pwd));
+    }
+    if (updates.length > 0) {
+      args.push(id, shopId);
+      await client.execute({
+        sql: `UPDATE users SET ${updates.join(", ")} WHERE id = ? AND shop_id = ?`,
+        args
+      });
+    }
+    res.json({ success: true, message: "Staff profile updated." });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+authRouter.put("/users/:id/status", authenticateToken, async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const { isActive } = req.body;
+    const client = getClient();
+    if (id === req.user.userId && isActive === false) {
+      res.status(400).json({ success: false, error: "You cannot deactivate your own active account." });
+      return;
+    }
+    const result = await client.execute({
+      sql: `UPDATE users SET is_active = ? WHERE id = ? AND shop_id = ?`,
+      args: [isActive ? 1 : 0, id, shopId]
+    });
+    if (result.rowsAffected === 0) {
+      res.status(404).json({ success: false, error: "Staff member not found." });
+      return;
+    }
+    res.json({ success: true, message: isActive ? "Staff account activated." : "Staff account deactivated." });
   } catch (error62) {
     res.status(500).json({ success: false, error: error62.message });
   }
@@ -97853,7 +97945,8 @@ jobsRouter.put("/:id", validateBody(updateJobSchema), async (req, res) => {
 var updateJobStatusHandler = async (req, res) => {
   try {
     const id = String(req.params.id);
-    const { newStatus, notes } = req.body;
+    const { newStatus, notes, reasonOrNotes, assignedTechnicianId } = req.body;
+    const statusNotes = reasonOrNotes || notes || "Status updated";
     const shopId = req.user.shopId;
     const client = getClient();
     const currRes = await client.execute({
@@ -97875,24 +97968,25 @@ var updateJobStatusHandler = async (req, res) => {
       return;
     }
     await client.execute({
-      sql: `UPDATE service_jobs SET current_status = ?, updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
-      args: [newStatus, shopId, actualJobId]
+      sql: `UPDATE service_jobs SET current_status = ?, assigned_technician_id = COALESCE(?, assigned_technician_id), updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+      args: [newStatus, assignedTechnicianId || null, shopId, actualJobId]
     });
     await client.execute({
       sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, newStatus, req.user.userId, notes || "Status updated"]
+      args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, newStatus, req.user.userId, statusNotes]
     });
-    res.json({ success: true, message: `Status updated to ${newStatus}`, data: { status: newStatus } });
+    res.json({ success: true, message: `Status updated to ${newStatus}`, data: { jobId: actualJobId, previousStatus: currentStatus, newStatus, status: newStatus } });
   } catch (error62) {
     res.status(500).json({ success: false, error: error62.message });
   }
 };
 jobsRouter.put("/:id/status", validateBody(updateJobStatusSchema), updateJobStatusHandler);
 jobsRouter.post("/:id/status", validateBody(updateJobStatusSchema), updateJobStatusHandler);
-jobsRouter.post("/:id/inspection", validateBody(jobInspectionSchema), async (req, res) => {
+jobsRouter.post("/:id/assign", async (req, res) => {
   try {
     const id = String(req.params.id);
+    const { technicianId } = req.body;
     const shopId = req.user.shopId;
     const client = getClient();
     const jobRes = await client.execute({
@@ -97900,11 +97994,47 @@ jobsRouter.post("/:id/inspection", validateBody(jobInspectionSchema), async (req
       args: [shopId, id, id]
     });
     if (jobRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Job not found." });
+    }
+    const actualJobId = String(jobRes.rows[0].id);
+    await client.execute({
+      sql: `UPDATE service_jobs SET assigned_technician_id = ?, updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+      args: [technicianId || null, shopId, actualJobId]
+    });
+    res.json({ success: true, message: "Technician assigned." });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+jobsRouter.post("/:id/inspection", validateBody(jobInspectionSchema), async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const client = getClient();
+    const jobRes = await client.execute({
+      sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`,
+      args: [shopId, id, id]
+    });
+    if (jobRes.rows.length === 0) {
       res.status(404).json({ success: false, error: "Job not found in current shop organization." });
       return;
     }
     const actualJobId = String(jobRes.rows[0].id);
-    const { powerStatus, displayStatus, motherboardStatus, bodyCondition, waterDamage, shortCircuit, notes } = req.body;
+    const currentStatus = String(jobRes.rows[0].current_status);
+    const {
+      powerStatus,
+      displayStatus,
+      motherboardStatus,
+      bodyCondition,
+      waterDamage,
+      waterDamageDetected,
+      shortCircuit,
+      shortCircuitDetected,
+      notes,
+      inspectionNotes,
+      checklistItems,
+      transitionToUnderInspection
+    } = req.body;
     const inspId = `INSP-${Date.now()}`;
     await client.execute({
       sql: `INSERT INTO job_inspections (
@@ -97921,12 +98051,33 @@ jobsRouter.post("/:id/inspection", validateBody(jobInspectionSchema), async (req
         displayStatus || null,
         motherboardStatus || null,
         bodyCondition || null,
-        waterDamage ? 1 : 0,
-        shortCircuit ? 1 : 0,
-        notes || null
+        waterDamageDetected ?? waterDamage ? 1 : 0,
+        shortCircuitDetected ?? shortCircuit ? 1 : 0,
+        inspectionNotes ?? notes ?? null
       ]
     });
-    res.json({ success: true, data: { id: inspId } });
+    if (Array.isArray(checklistItems)) {
+      await client.execute({ sql: `DELETE FROM job_checklists WHERE shop_id = ? AND job_id = ?`, args: [shopId, actualJobId] });
+      for (const item of checklistItems) {
+        await client.execute({
+          sql: `INSERT INTO job_checklists (id, shop_id, job_id, checklist_item_name, is_checked, checked_by, checked_at)
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+          args: [`CHK-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`, shopId, actualJobId, item.name, item.isChecked ? 1 : 0, req.user.userId]
+        });
+      }
+    }
+    if (transitionToUnderInspection && (currentStatus === "RECEIVED" || currentStatus === "WAITING_FOR_INSPECTION")) {
+      await client.execute({
+        sql: `UPDATE service_jobs SET current_status = 'UNDER_INSPECTION', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+        args: [shopId, actualJobId]
+      });
+      await client.execute({
+        sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+              VALUES (?, ?, ?, ?, 'UNDER_INSPECTION', ?, 'Technical inspection started')`,
+        args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user.userId]
+      });
+    }
+    res.json({ success: true, data: { id: inspId, inspectionId: inspId } });
   } catch (error62) {
     res.status(500).json({ success: false, error: error62.message });
   }
@@ -97937,7 +98088,7 @@ jobsRouter.post("/:id/diagnosis", validateBody(jobDiagnosisSchema), async (req, 
     const shopId = req.user.shopId;
     const client = getClient();
     const jobRes = await client.execute({
-      sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`,
+      sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`,
       args: [shopId, id, id]
     });
     if (jobRes.rows.length === 0) {
@@ -97945,7 +98096,20 @@ jobsRouter.post("/:id/diagnosis", validateBody(jobDiagnosisSchema), async (req, 
       return;
     }
     const actualJobId = String(jobRes.rows[0].id);
-    const { rootCause, voltageRails, faultyComponents, recommendedAction } = req.body;
+    const currentStatus = String(jobRes.rows[0].current_status);
+    const {
+      rootCause,
+      rootCauseAnalysis,
+      voltageRails,
+      voltageRailsChecked,
+      faultyComponents,
+      faultyComponentsIdentified,
+      recommendedAction,
+      transitionStatus
+    } = req.body;
+    const finalRootCause = String(rootCauseAnalysis || rootCause || "").trim();
+    const railsRaw = voltageRailsChecked ?? voltageRails;
+    const railsSerialized = railsRaw ? typeof railsRaw === "string" ? railsRaw : JSON.stringify(railsRaw) : null;
     const diagId = `DIAG-${Date.now()}`;
     await client.execute({
       sql: `INSERT INTO job_diagnosis (
@@ -97957,13 +98121,195 @@ jobsRouter.post("/:id/diagnosis", validateBody(jobDiagnosisSchema), async (req, 
         shopId,
         actualJobId,
         req.user.userId,
-        rootCause,
-        voltageRails ? JSON.stringify(voltageRails) : null,
-        faultyComponents || null,
+        finalRootCause,
+        railsSerialized,
+        faultyComponentsIdentified ?? faultyComponents ?? null,
         recommendedAction || null
       ]
     });
-    res.json({ success: true, data: { id: diagId } });
+    let newStatus;
+    if (transitionStatus && ["RECEIVED", "WAITING_FOR_INSPECTION", "UNDER_INSPECTION"].includes(currentStatus)) {
+      newStatus = "DIAGNOSIS_COMPLETED";
+      await client.execute({
+        sql: `UPDATE service_jobs SET current_status = 'DIAGNOSIS_COMPLETED', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+        args: [shopId, actualJobId]
+      });
+      await client.execute({
+        sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+              VALUES (?, ?, ?, ?, 'DIAGNOSIS_COMPLETED', ?, 'Technician diagnosis completed')`,
+        args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user.userId]
+      });
+    }
+    res.json({ success: true, data: { id: diagId, diagnosisId: diagId, newStatus } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+jobsRouter.post("/:id/repair-plan", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const { serviceName, sacCode = "998714", laborCharge = 0, discount = 0, taxRate = 18 } = req.body;
+    const client = getClient();
+    const jobRes = await client.execute({ sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0)
+      return res.status(404).json({ success: false, error: "Job not found." });
+    const actualJobId = String(jobRes.rows[0].id);
+    const serviceId = `SRV-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    await client.execute({
+      sql: `INSERT INTO job_services (id, shop_id, job_id, service_name, sac_code, labor_charge, discount, tax_rate)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [serviceId, shopId, actualJobId, String(serviceName || "Repair Service").trim(), sacCode, Number(laborCharge || 0), Number(discount || 0), Number(taxRate ?? 18)]
+    });
+    res.json({ success: true, data: { serviceId } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+jobsRouter.delete("/repair-plan/:serviceId", async (req, res) => {
+  try {
+    const serviceId = String(req.params.serviceId);
+    const shopId = req.user.shopId;
+    const client = getClient();
+    await client.execute({ sql: `DELETE FROM job_services WHERE id = ? AND shop_id = ?`, args: [serviceId, shopId] });
+    res.json({ success: true });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+jobsRouter.post("/:id/parts", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const { partName, serialNumber, quantity = 1, unitCostPrice = 0, unitSellingPrice = 0, hsnCode = "8471", taxRate = 18, warrantyMonths = 0 } = req.body;
+    const client = getClient();
+    const jobRes = await client.execute({ sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0)
+      return res.status(404).json({ success: false, error: "Job not found." });
+    const actualJobId = String(jobRes.rows[0].id);
+    const partId = `JPT-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    await client.execute({
+      sql: `INSERT INTO job_parts (id, shop_id, job_id, part_name, serial_number, quantity, unit_cost_price, unit_selling_price, hsn_code, tax_rate, warranty_months)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [partId, shopId, actualJobId, String(partName || "Spare Part").trim(), serialNumber || null, Number(quantity || 1), Number(unitCostPrice || 0), Number(unitSellingPrice || 0), hsnCode, Number(taxRate ?? 18), Number(warrantyMonths || 0)]
+    });
+    res.json({ success: true, data: { partId } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+jobsRouter.delete("/parts/:partId", async (req, res) => {
+  try {
+    const partId = String(req.params.partId);
+    const shopId = req.user.shopId;
+    const client = getClient();
+    await client.execute({ sql: `DELETE FROM job_parts WHERE id = ? AND shop_id = ?`, args: [partId, shopId] });
+    res.json({ success: true });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+jobsRouter.post("/:id/activities", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const { activityTitle, description, timeSpentMinutes = 0, transitionToUnderRepair } = req.body;
+    const client = getClient();
+    const jobRes = await client.execute({ sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0)
+      return res.status(404).json({ success: false, error: "Job not found." });
+    const actualJobId = String(jobRes.rows[0].id);
+    const currentStatus = String(jobRes.rows[0].current_status);
+    const activityId = `ACT-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    await client.execute({
+      sql: `INSERT INTO job_repair_activities (id, shop_id, job_id, technician_id, activity_title, description, time_spent_minutes)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      args: [activityId, shopId, actualJobId, req.user.userId, String(activityTitle || "Bench Repair").trim(), description || null, Number(timeSpentMinutes || 0)]
+    });
+    if (transitionToUnderRepair && currentStatus !== "UNDER_REPAIR" && currentStatus !== "DELIVERED") {
+      await client.execute({
+        sql: `UPDATE service_jobs SET current_status = 'UNDER_REPAIR', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+        args: [shopId, actualJobId]
+      });
+      await client.execute({
+        sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+              VALUES (?, ?, ?, ?, 'UNDER_REPAIR', ?, 'Active repair started')`,
+        args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user.userId]
+      });
+    }
+    res.json({ success: true, data: { activityId } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+jobsRouter.post("/:id/notes", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const { content, noteType = "INTERNAL" } = req.body;
+    const client = getClient();
+    const jobRes = await client.execute({ sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0)
+      return res.status(404).json({ success: false, error: "Job not found." });
+    const actualJobId = String(jobRes.rows[0].id);
+    const noteId = `NOTE-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    await client.execute({
+      sql: `INSERT INTO job_notes (id, shop_id, job_id, user_id, note_type, content) VALUES (?, ?, ?, ?, ?, ?)`,
+      args: [noteId, shopId, actualJobId, req.user.userId, noteType, String(content || "").trim()]
+    });
+    res.json({ success: true, data: { noteId } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+jobsRouter.post("/:id/complete", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const { summaryNotes, testingNotes, recommendations } = req.body;
+    const client = getClient();
+    const jobRes = await client.execute({ sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0)
+      return res.status(404).json({ success: false, error: "Job not found." });
+    const actualJobId = String(jobRes.rows[0].id);
+    const currentStatus = String(jobRes.rows[0].current_status);
+    await client.execute({
+      sql: `UPDATE service_jobs SET current_status = 'READY_FOR_DELIVERY', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+      args: [shopId, actualJobId]
+    });
+    const details = [summaryNotes, testingNotes ? `Testing: ${testingNotes}` : "", recommendations ? `Notes: ${recommendations}` : ""].filter(Boolean).join(" | ");
+    await client.execute({
+      sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+            VALUES (?, ?, ?, ?, 'READY_FOR_DELIVERY', ?, ?)`,
+      args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user.userId, details || "Repair completed & QC passed"]
+    });
+    res.json({ success: true, data: { jobId: actualJobId } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+jobsRouter.post("/:id/unrepairable", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const { rootCause, technicalJustification, note } = req.body;
+    const client = getClient();
+    const jobRes = await client.execute({ sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0)
+      return res.status(404).json({ success: false, error: "Job not found." });
+    const actualJobId = String(jobRes.rows[0].id);
+    const currentStatus = String(jobRes.rows[0].current_status);
+    await client.execute({
+      sql: `UPDATE service_jobs SET current_status = 'UNREPAIRABLE', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+      args: [shopId, actualJobId]
+    });
+    const reason = [rootCause, technicalJustification, note].filter(Boolean).join(" \u2014 ");
+    await client.execute({
+      sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+            VALUES (?, ?, ?, ?, 'UNREPAIRABLE', ?, ?)`,
+      args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user.userId, reason || "Marked unrepairable"]
+    });
+    res.json({ success: true, data: { jobId: actualJobId } });
   } catch (error62) {
     res.status(500).json({ success: false, error: error62.message });
   }
@@ -98886,40 +99232,657 @@ billingRouter.post("/invoices", validateBody(createInvoiceSchema), async (req, r
     res.status(500).json({ success: false, error: error62.message });
   }
 });
+billingRouter.get("/generate-quotation-number", async (req, res) => {
+  const year = (/* @__PURE__ */ new Date()).getFullYear();
+  const shopId = req.user.shopId;
+  const client = getClient();
+  const countRes = await client.execute({ sql: `SELECT COUNT(*) as cnt FROM quotations WHERE shop_id = ?`, args: [shopId] });
+  const next = Number(countRes.rows[0]?.cnt || 0) + 1;
+  res.json({ success: true, data: { quotationNumber: `QUO-${year}-${String(next).padStart(5, "0")}` } });
+});
+billingRouter.get("/generate-invoice-number", async (req, res) => {
+  const year = (/* @__PURE__ */ new Date()).getFullYear();
+  const shopId = req.user.shopId;
+  const client = getClient();
+  const countRes = await client.execute({ sql: `SELECT COUNT(*) as cnt FROM invoices WHERE shop_id = ?`, args: [shopId] });
+  const next = Number(countRes.rows[0]?.cnt || 0) + 1;
+  res.json({ success: true, data: { invoiceNumber: `INV-${year}-${String(next).padStart(5, "0")}` } });
+});
+billingRouter.get("/generate-receipt-number", async (req, res) => {
+  const year = (/* @__PURE__ */ new Date()).getFullYear();
+  const shopId = req.user.shopId;
+  const client = getClient();
+  const countRes = await client.execute({ sql: `SELECT COUNT(*) as cnt FROM payments WHERE shop_id = ?`, args: [shopId] });
+  const next = Number(countRes.rows[0]?.cnt || 0) + 1;
+  res.json({ success: true, data: { receiptNumber: `RCP-${year}-${String(next).padStart(5, "0")}` } });
+});
+billingRouter.get("/invoices/:id", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const client = getClient();
+    const invRes = await client.execute({
+      sql: `SELECT i.*, c.full_name as customer_name, c.primary_phone as customer_phone,
+                   c.email as customer_email, c.gstin as customer_gstin, j.job_number
+            FROM invoices i
+            JOIN customers c ON i.customer_id = c.id
+            LEFT JOIN service_jobs j ON i.service_job_id = j.id
+            WHERE i.shop_id = ? AND (i.id = ? OR i.invoice_number = ?)`,
+      args: [shopId, id, id]
+    });
+    if (invRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Invoice not found." });
+    }
+    const invoice = invRes.rows[0];
+    const actualId = String(invoice.id);
+    const [itemsRes, paymentsRes] = await Promise.all([
+      client.execute({ sql: `SELECT * FROM invoice_items WHERE shop_id = ? AND invoice_id = ?`, args: [shopId, actualId] }),
+      client.execute({ sql: `SELECT *, payment_date as created_at FROM payments WHERE shop_id = ? AND invoice_id = ? ORDER BY payment_date DESC`, args: [shopId, actualId] })
+    ]);
+    res.json({
+      success: true,
+      data: {
+        invoice,
+        items: itemsRes.rows,
+        payments: paymentsRes.rows
+      }
+    });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+billingRouter.put("/invoices/:id/gst", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const isGst = Boolean(req.body.isGst ?? req.body.enabled);
+    const client = getClient();
+    const invRes = await client.execute({
+      sql: `SELECT * FROM invoices WHERE shop_id = ? AND id = ?`,
+      args: [shopId, id]
+    });
+    if (invRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Invoice not found." });
+    }
+    const inv = invRes.rows[0];
+    const itemsRes = await client.execute({
+      sql: `SELECT * FROM invoice_items WHERE shop_id = ? AND invoice_id = ?`,
+      args: [shopId, id]
+    });
+    const partsSubtotal = Number(inv.subtotal_parts || 0);
+    const laborSubtotal = Number(inv.subtotal_labor || 0);
+    const discountAmount = Number(inv.discount_amount || 0);
+    const advanceAdjusted = Number(inv.advance_adjusted || 0);
+    const amountPaid = Number(inv.amount_paid || 0);
+    let totalTax = 0;
+    for (const row of itemsRes.rows) {
+      const itm = row;
+      const lineSub = Number(itm.quantity || 1) * Number(itm.unit_price || 0) - Number(itm.discount || 0);
+      const rate = isGst ? Number(itm.tax_rate || 0) || 18 : 0;
+      const lineTax = lineSub * rate / 100;
+      totalTax += lineTax;
+      await client.execute({
+        sql: `UPDATE invoice_items SET tax_rate = ?, tax_amount = ?, total_amount = ? WHERE id = ? AND shop_id = ?`,
+        args: [rate, lineTax, lineSub + lineTax, String(itm.id), shopId]
+      });
+    }
+    const cgst = isGst ? totalTax / 2 : 0;
+    const sgst = isGst ? totalTax / 2 : 0;
+    const totalAmount = Math.max(0, partsSubtotal + laborSubtotal - discountAmount + totalTax);
+    const balanceDue = Math.max(0, totalAmount - amountPaid - advanceAdjusted);
+    const paymentStatus = balanceDue <= 0 ? "PAID" : amountPaid > 0 ? "PARTIAL" : "UNPAID";
+    await client.execute({
+      sql: `UPDATE invoices SET is_gst_invoice = ?, cgst_amount = ?, sgst_amount = ?, igst_amount = 0, total_amount = ?, balance_due = ?, payment_status = ? WHERE id = ? AND shop_id = ?`,
+      args: [isGst ? 1 : 0, cgst, sgst, totalAmount, balanceDue, paymentStatus, id, shopId]
+    });
+    res.json({
+      success: true,
+      data: { partsSubtotal, laborSubtotal, totalTax, cgst, sgst, totalAmount, balanceDue }
+    });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+billingRouter.get("/quotations/:id", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const client = getClient();
+    const qRes = await client.execute({
+      sql: `SELECT q.*, j.job_number, j.reported_issue, c.id as customer_id, c.full_name as customer_name, c.primary_phone as customer_phone
+            FROM quotations q
+            JOIN service_jobs j ON q.job_id = j.id
+            JOIN customers c ON j.customer_id = c.id
+            WHERE q.shop_id = ? AND (q.id = ? OR q.quotation_number = ?)`,
+      args: [shopId, id, id]
+    });
+    if (qRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Quotation not found." });
+    }
+    const quotation = qRes.rows[0];
+    const actualId = String(quotation.id);
+    const [itemsRes, approvalRes] = await Promise.all([
+      client.execute({ sql: `SELECT * FROM quotation_items WHERE shop_id = ? AND quotation_id = ?`, args: [shopId, actualId] }),
+      client.execute({ sql: `SELECT * FROM quotation_approvals WHERE shop_id = ? AND quotation_id = ? ORDER BY created_at DESC LIMIT 1`, args: [shopId, actualId] })
+    ]);
+    res.json({
+      success: true,
+      data: {
+        quotation,
+        items: itemsRes.rows,
+        approval: approvalRes.rows[0] || null
+      }
+    });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+billingRouter.post("/quotations", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    const client = getClient();
+    const { jobId, validityDays = 7, discountAmount = 0, isGstQuotation = true, items = [] } = req.body;
+    if (!jobId) {
+      return res.status(400).json({ success: false, error: "Service Job ID is required." });
+    }
+    const jobRes = await client.execute({
+      sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`,
+      args: [shopId, jobId, jobId]
+    });
+    if (jobRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Service job not found." });
+    }
+    const actualJobId = String(jobRes.rows[0].id);
+    const year = (/* @__PURE__ */ new Date()).getFullYear();
+    const counterKey = `sequence.quotation_counter_${year}`;
+    await client.execute({
+      sql: `INSERT OR IGNORE INTO shop_settings (shop_id, key, value, category) VALUES (?, ?, '0', 'SEQUENCE')`,
+      args: [shopId, counterKey]
+    });
+    const seqRes = await client.execute({
+      sql: `UPDATE shop_settings SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT), updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND key = ? RETURNING value`,
+      args: [shopId, counterKey]
+    });
+    const nextVal = seqRes.rows.length > 0 ? Number(seqRes.rows[0].value) : 1;
+    const quotationNumber = `QUO-${year}-${String(nextVal).padStart(5, "0")}`;
+    const quotationId = `QUO-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    let partsSubtotal = 0;
+    let laborSubtotal = 0;
+    let taxAmount = 0;
+    const preparedItems = items.map((itm) => {
+      const qty = Number(itm.quantity || 1);
+      const unitPrice = Number(itm.unitPrice || 0);
+      const lineSub = qty * unitPrice;
+      const taxRate = isGstQuotation ? Number(itm.taxRate ?? 18) : 0;
+      const lineTax = lineSub * taxRate / 100;
+      if (itm.itemType === "LABOR")
+        laborSubtotal += lineSub;
+      else
+        partsSubtotal += lineSub;
+      taxAmount += lineTax;
+      return {
+        id: `QITM-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        itemType: itm.itemType || "OTHER",
+        inventoryItemId: itm.inventoryItemId || null,
+        description: itm.description || "Service Item",
+        quantity: qty,
+        unitPrice,
+        taxRate,
+        totalPrice: lineSub + lineTax
+      };
+    });
+    const totalAmount = Math.max(0, partsSubtotal + laborSubtotal - Number(discountAmount || 0) + taxAmount);
+    await client.execute({
+      sql: `INSERT INTO quotations (
+              id, shop_id, quotation_number, job_id, parts_subtotal, labor_subtotal,
+              discount_amount, tax_amount, total_amount, status, validity_days, created_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)`,
+      args: [quotationId, shopId, quotationNumber, actualJobId, partsSubtotal, laborSubtotal, Number(discountAmount || 0), taxAmount, totalAmount, Number(validityDays || 7), req.user.userId]
+    });
+    for (const pi of preparedItems) {
+      await client.execute({
+        sql: `INSERT INTO quotation_items (
+                id, shop_id, quotation_id, item_type, inventory_item_id, description, quantity, unit_price, tax_rate, total_price
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [pi.id, shopId, quotationId, pi.itemType, pi.inventoryItemId, pi.description, pi.quantity, pi.unitPrice, pi.taxRate, pi.totalPrice]
+      });
+    }
+    await client.execute({
+      sql: `UPDATE service_jobs SET current_status = 'WAITING_FOR_CUSTOMER_APPROVAL', estimated_cost = ?, updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ? AND current_status IN ('RECEIVED','UNDER_INSPECTION','DIAGNOSIS_COMPLETED','ESTIMATE_PREPARED')`,
+      args: [totalAmount, shopId, actualJobId]
+    });
+    res.json({ success: true, data: { quotationId, quotationNumber, totalAmount } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+billingRouter.put("/quotations/:id/gst", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const isGst = Boolean(req.body.isGst ?? req.body.enabled);
+    const client = getClient();
+    const qRes = await client.execute({
+      sql: `SELECT * FROM quotations WHERE shop_id = ? AND id = ?`,
+      args: [shopId, id]
+    });
+    if (qRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Quotation not found." });
+    }
+    const qRow = qRes.rows[0];
+    const itemsRes = await client.execute({
+      sql: `SELECT * FROM quotation_items WHERE shop_id = ? AND quotation_id = ?`,
+      args: [shopId, id]
+    });
+    let totalTax = 0;
+    for (const r of itemsRes.rows) {
+      const itm = r;
+      const lineSub = Number(itm.quantity || 1) * Number(itm.unit_price || 0);
+      const rate = isGst ? Number(itm.tax_rate || 0) || 18 : 0;
+      const lineTax = lineSub * rate / 100;
+      totalTax += lineTax;
+      await client.execute({
+        sql: `UPDATE quotation_items SET tax_rate = ?, total_price = ? WHERE id = ? AND shop_id = ?`,
+        args: [rate, lineSub + lineTax, String(itm.id), shopId]
+      });
+    }
+    const partsSubtotal = Number(qRow.parts_subtotal || 0);
+    const laborSubtotal = Number(qRow.labor_subtotal || 0);
+    const grandTotal = Math.max(0, partsSubtotal + laborSubtotal - Number(qRow.discount_amount || 0) + totalTax);
+    await client.execute({
+      sql: `UPDATE quotations SET tax_amount = ?, total_amount = ? WHERE id = ? AND shop_id = ?`,
+      args: [totalTax, grandTotal, id, shopId]
+    });
+    res.json({ success: true, data: { partsSubtotal, laborSubtotal, totalTax, grandTotal } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+billingRouter.post("/quotations/:id/approve", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const {
+      approvalStatus = "APPROVED",
+      approvedAmount,
+      approvalMethod = "PHONE_CALL",
+      customerContactUsed = "",
+      notes
+    } = req.body;
+    const client = getClient();
+    const qRes = await client.execute({
+      sql: `SELECT * FROM quotations WHERE shop_id = ? AND id = ?`,
+      args: [shopId, id]
+    });
+    if (qRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Quotation not found." });
+    }
+    const qRow = qRes.rows[0];
+    const approvalId = `QAPR-${Date.now()}`;
+    const finalStatus = approvalStatus === "REJECTED" ? "REJECTED" : approvalStatus === "PARTIAL_APPROVAL" ? "PARTIAL_APPROVAL" : "APPROVED";
+    await client.execute({
+      sql: `INSERT INTO quotation_approvals (
+              id, shop_id, quotation_id, job_id, approved_amount, approval_status,
+              approval_method, customer_contact_used, recorded_by_user_id, approval_timestamp, notes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)`,
+      args: [
+        approvalId,
+        shopId,
+        id,
+        String(qRow.job_id),
+        Number(approvedAmount ?? qRow.total_amount ?? 0),
+        finalStatus,
+        approvalMethod,
+        customerContactUsed || "Registered Phone",
+        req.user.userId,
+        notes || null
+      ]
+    });
+    await client.execute({
+      sql: `UPDATE quotations SET status = ? WHERE id = ? AND shop_id = ?`,
+      args: [finalStatus, id, shopId]
+    });
+    if (finalStatus === "APPROVED" || finalStatus === "PARTIAL_APPROVAL") {
+      await client.execute({
+        sql: `UPDATE service_jobs SET current_status = 'APPROVED', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ? AND current_status IN ('ESTIMATE_PREPARED','WAITING_FOR_CUSTOMER_APPROVAL','DIAGNOSIS_COMPLETED')`,
+        args: [shopId, String(qRow.job_id)]
+      });
+    } else if (finalStatus === "REJECTED") {
+      await client.execute({
+        sql: `UPDATE service_jobs SET current_status = 'CUSTOMER_DECLINED', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+        args: [shopId, String(qRow.job_id)]
+      });
+    }
+    res.json({ success: true, data: { approvalId, status: finalStatus } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+billingRouter.post("/payments", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    const {
+      invoiceId,
+      amount,
+      paymentMode = "CASH",
+      paymentType = "INVOICE_SETTLEMENT",
+      transactionReference,
+      markJobDelivered = false
+    } = req.body;
+    const client = getClient();
+    if (!invoiceId || Number(amount) <= 0) {
+      return res.status(400).json({ success: false, error: "Valid invoiceId and positive payment amount required." });
+    }
+    const invRes = await client.execute({
+      sql: `SELECT * FROM invoices WHERE shop_id = ? AND id = ?`,
+      args: [shopId, invoiceId]
+    });
+    if (invRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Invoice not found." });
+    }
+    const inv = invRes.rows[0];
+    const payAmt = Number(amount);
+    const newPaid = Number(inv.amount_paid || 0) + payAmt;
+    const totalAmount = Number(inv.total_amount || 0);
+    const advanceAdjusted = Number(inv.advance_adjusted || 0);
+    const newBalanceDue = Math.max(0, totalAmount - newPaid - advanceAdjusted);
+    const newStatus = newBalanceDue <= 0 ? "PAID" : newPaid > 0 ? "PARTIAL" : "UNPAID";
+    const year = (/* @__PURE__ */ new Date()).getFullYear();
+    const receiptNumber = `RCP-${year}-${Math.floor(1e4 + Math.random() * 9e4)}`;
+    await client.execute({
+      sql: `INSERT INTO payments (
+              id, shop_id, receipt_number, invoice_id, service_job_id, customer_id,
+              payment_type, payment_mode, transaction_reference, amount, received_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [
+        `PAY-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        shopId,
+        receiptNumber,
+        invoiceId,
+        inv.service_job_id || null,
+        String(inv.customer_id),
+        paymentType,
+        paymentMode,
+        transactionReference || null,
+        payAmt,
+        req.user.userId
+      ]
+    });
+    await client.execute({
+      sql: `UPDATE invoices SET amount_paid = ?, balance_due = ?, payment_status = ? WHERE id = ? AND shop_id = ?`,
+      args: [newPaid, newBalanceDue, newStatus, invoiceId, shopId]
+    });
+    if (markJobDelivered && inv.service_job_id) {
+      await client.execute({
+        sql: `UPDATE service_jobs SET current_status = 'DELIVERED', actual_delivery_date = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND shop_id = ?`,
+        args: [String(inv.service_job_id), shopId]
+      });
+    }
+    res.json({
+      success: true,
+      data: {
+        receiptNumber,
+        amountPaid: newPaid,
+        balanceDue: newBalanceDue,
+        paymentStatus: newStatus
+      }
+    });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
 
 // server/routes/inventory.ts
 var import_express6 = __toESM(require_express2());
 var inventoryRouter = (0, import_express6.Router)();
 inventoryRouter.use(authenticateToken);
+var DEFAULT_CATEGORIES = [
+  { name: "Screens & Displays", code: "DSP", description: "LCD, OLED & Laptop display panels" },
+  { name: "Motherboard & ICs", code: "IC", description: "Charging ICs, MOSFETs, BIOS & board components" },
+  { name: "Batteries & Chargers", code: "PWR", description: "Laptop/mobile batteries, adapters & DC jacks" },
+  { name: "RAM & SSD Storage", code: "MEM", description: "DDR4/DDR5 RAM, NVMe & SATA SSDs" },
+  { name: "Keyboards & Touchpads", code: "KBD", description: "Internal keyboards, trackpads & palmrests" },
+  { name: "General Spares", code: "GEN", description: "Thermal paste, screws, cables & consumables" }
+];
+async function ensureShopInventoryDefaults(shopId) {
+  const client = getClient();
+  const catCountRes = await client.execute({
+    sql: `SELECT COUNT(*) as cnt FROM inventory_categories WHERE shop_id = ?`,
+    args: [shopId]
+  });
+  if (Number(catCountRes.rows[0]?.cnt || 0) === 0) {
+    for (const c of DEFAULT_CATEGORIES) {
+      await client.execute({
+        sql: `INSERT OR IGNORE INTO inventory_categories (id, shop_id, name, code, description) VALUES (?, ?, ?, ?, ?)`,
+        args: [`CAT-${shopId}-${c.code}`, shopId, c.name, c.code, c.description]
+      });
+    }
+  }
+  const locCountRes = await client.execute({
+    sql: `SELECT COUNT(*) as cnt FROM inventory_locations WHERE shop_id = ?`,
+    args: [shopId]
+  });
+  if (Number(locCountRes.rows[0]?.cnt || 0) === 0) {
+    await client.execute({
+      sql: `INSERT OR IGNORE INTO inventory_locations (id, shop_id, name, description) VALUES (?, ?, 'Main Parts Store', 'Primary workshop storage rack')`,
+      args: [`LOC-${shopId}-MAIN`, shopId]
+    });
+  }
+}
+inventoryRouter.get("/generate-sku", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    const prefix = req.query.categoryCode ? String(req.query.categoryCode).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5) : "PART";
+    const client = getClient();
+    const countRes = await client.execute({
+      sql: `SELECT COUNT(*) as cnt FROM inventory_items WHERE shop_id = ?`,
+      args: [shopId]
+    });
+    const seq = Number(countRes.rows[0]?.cnt || 0) + 1;
+    const sku = `SKU-${prefix}-${String(seq).padStart(4, "0")}`;
+    res.json({ success: true, data: { sku } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+inventoryRouter.get("/categories", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    await ensureShopInventoryDefaults(shopId);
+    const client = getClient();
+    const result = await client.execute({
+      sql: `SELECT id, name, code, description FROM inventory_categories WHERE shop_id = ? ORDER BY name ASC`,
+      args: [shopId]
+    });
+    res.json({ success: true, data: result.rows });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+inventoryRouter.post("/categories", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    const { name, code, description } = req.body;
+    if (!name || !String(name).trim()) {
+      return res.status(400).json({ success: false, error: "Category name is required." });
+    }
+    const cleanName = String(name).trim();
+    const cleanCode = (code ? String(code) : cleanName.replace(/[^a-zA-Z0-9]/g, "").slice(0, 6) || "CUST").toUpperCase();
+    const id = `CAT-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const client = getClient();
+    await client.execute({
+      sql: `INSERT INTO inventory_categories (id, shop_id, name, code, description) VALUES (?, ?, ?, ?, ?)`,
+      args: [id, shopId, cleanName, cleanCode, description || null]
+    });
+    res.json({ success: true, data: { id, name: cleanName, code: cleanCode } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+inventoryRouter.get("/locations", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    await ensureShopInventoryDefaults(shopId);
+    const client = getClient();
+    const result = await client.execute({
+      sql: `SELECT id, name, description FROM inventory_locations WHERE shop_id = ? ORDER BY name ASC`,
+      args: [shopId]
+    });
+    res.json({ success: true, data: result.rows });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+inventoryRouter.get("/suppliers", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    const client = getClient();
+    const result = await client.execute({
+      sql: `SELECT s.*, (SELECT COUNT(*) FROM inventory_items i WHERE i.supplier_id = s.id AND i.shop_id = s.shop_id) as item_count
+            FROM suppliers s WHERE s.shop_id = ? ORDER BY s.company_name ASC`,
+      args: [shopId]
+    });
+    res.json({ success: true, data: result.rows });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+inventoryRouter.post("/suppliers", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    const { companyName, contactPerson, phone, email: email3, gstin, address } = req.body;
+    if (!companyName || !String(companyName).trim()) {
+      return res.status(400).json({ success: false, error: "Supplier company name is required." });
+    }
+    const supplierId = `SUP-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const client = getClient();
+    await client.execute({
+      sql: `INSERT INTO suppliers (id, shop_id, company_name, contact_person, phone, email, gstin, address)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [supplierId, shopId, String(companyName).trim(), contactPerson || null, phone || null, email3 || null, gstin || null, address || null]
+    });
+    res.json({ success: true, data: { supplierId } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
 inventoryRouter.get("/items", async (req, res) => {
   try {
     const shopId = req.user.shopId;
     const client = getClient();
-    const { lowStockOnly, search } = req.query;
+    const { lowStockOnly, search, categoryId, itemType } = req.query;
     let query = `
       SELECT 
         i.*,
         c.name as category_name,
+        c.code as category_code,
         l.name as location_name,
-        s.company_name as supplier_name
+        s.company_name as supplier_name,
+        sd.salvage_code
       FROM inventory_items i
       LEFT JOIN inventory_categories c ON i.category_id = c.id
       LEFT JOIN inventory_locations l ON i.location_id = l.id
       LEFT JOIN suppliers s ON i.supplier_id = s.id
+      LEFT JOIN salvage_devices sd ON i.salvage_source_id = sd.id
       WHERE i.shop_id = ?
     `;
     const args = [shopId];
     if (lowStockOnly === "true") {
       query += ` AND i.quantity_on_hand <= i.min_reorder_level`;
     }
+    if (categoryId && categoryId !== "ALL") {
+      query += ` AND i.category_id = ?`;
+      args.push(String(categoryId));
+    }
+    if (itemType && itemType !== "ALL") {
+      query += ` AND i.item_type = ?`;
+      args.push(String(itemType));
+    }
     if (search) {
       const q = `%${String(search).trim()}%`;
       query += ` AND (i.name LIKE ? OR i.sku LIKE ? OR i.serial_number LIKE ?)`;
       args.push(q, q, q);
     }
-    query += ` ORDER BY i.name ASC`;
+    query += ` ORDER BY i.created_at DESC, i.name ASC`;
     const result = await client.execute({ sql: query, args });
-    res.json({ success: true, data: result.rows });
+    res.json({
+      success: true,
+      data: result.rows.map((r) => {
+        const row = r;
+        const qty = Number(row.quantity_on_hand || 0);
+        const minLvl = Number(row.min_reorder_level || 2);
+        return {
+          ...row,
+          categoryId: row.category_id,
+          categoryName: row.category_name || "General",
+          categoryCode: row.category_code || "GEN",
+          itemType: row.item_type,
+          serialNumber: row.serial_number,
+          costPrice: Number(row.cost_price || 0),
+          sellingPrice: Number(row.selling_price || 0),
+          hsnCode: row.hsn_code,
+          taxRate: Number(row.tax_rate || 18),
+          quantityOnHand: qty,
+          minReorderLevel: minLvl,
+          locationId: row.location_id,
+          locationName: row.location_name,
+          supplierId: row.supplier_id,
+          supplierName: row.supplier_name,
+          salvageSourceId: row.salvage_source_id,
+          salvageCode: row.salvage_code,
+          warrantyMonths: Number(row.warranty_months || 0),
+          isLowStock: qty <= minLvl,
+          createdAt: row.created_at
+        };
+      })
+    });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+inventoryRouter.get("/items/:id", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const client = getClient();
+    const itemRes = await client.execute({
+      sql: `SELECT i.*, c.name as category_name, c.code as category_code
+            FROM inventory_items i
+            LEFT JOIN inventory_categories c ON i.category_id = c.id
+            WHERE i.shop_id = ? AND i.id = ?`,
+      args: [shopId, id]
+    });
+    if (itemRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Inventory item not found." });
+    }
+    const txRes = await client.execute({
+      sql: `SELECT t.*, COALESCE(u.full_name, 'System') as created_by_name
+            FROM inventory_transactions t
+            LEFT JOIN users u ON t.created_by = u.id
+            WHERE t.shop_id = ? AND t.item_id = ?
+            ORDER BY t.created_at DESC`,
+      args: [shopId, id]
+    });
+    res.json({
+      success: true,
+      data: {
+        item: itemRes.rows[0],
+        transactions: txRes.rows.map((r) => {
+          const row = r;
+          return {
+            id: row.id,
+            transactionType: row.transaction_type,
+            quantityDelta: Number(row.quantity_delta || 0),
+            balanceAfter: Number(row.balance_after || 0),
+            referenceType: row.reference_type,
+            referenceId: row.reference_id,
+            notes: row.notes,
+            createdByName: row.created_by_name,
+            createdAt: row.created_at
+          };
+        })
+      }
+    });
   } catch (error62) {
     res.status(500).json({ success: false, error: error62.message });
   }
@@ -98932,20 +99895,27 @@ inventoryRouter.post("/items", async (req, res) => {
       sku,
       name,
       categoryId,
+      customCategoryName,
       itemType = "PART",
       serialNumber,
       costPrice = 0,
       sellingPrice = 0,
       hsnCode = "8471",
       taxRate = 18,
-      quantityOnHand = 1,
+      quantityOnHand,
+      initialQuantity,
       minReorderLevel = 2,
       locationId,
       supplierId,
+      salvageSourceId,
       warrantyMonths = 0
     } = req.body;
+    if (!name || !String(name).trim()) {
+      return res.status(400).json({ success: false, error: "Item name / description is required." });
+    }
+    const qty = Number(quantityOnHand ?? initialQuantity ?? 1);
     const itemId = `INV-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-    const finalSku = sku ? sku.trim().toUpperCase() : `SKU-${Date.now().toString().slice(-6)}`;
+    const finalSku = sku && String(sku).trim() ? String(sku).trim().toUpperCase() : `SKU-${Date.now().toString().slice(-6)}`;
     const dupSku = await client.execute({
       sql: `SELECT id, name FROM inventory_items WHERE shop_id = ? AND UPPER(sku) = ? LIMIT 1`,
       args: [shopId, finalSku]
@@ -98957,54 +99927,116 @@ inventoryRouter.post("/items", async (req, res) => {
         error: `SKU code "${finalSku}" is already in use by item "${dupSku.rows[0].name}". Please use a unique SKU.`
       });
     }
-    let catId = categoryId;
+    let catId = categoryId && categoryId !== "OTHER" ? String(categoryId) : "";
+    if (!catId && customCategoryName && String(customCategoryName).trim()) {
+      const catName = String(customCategoryName).trim();
+      const code = (catName.replace(/[^a-zA-Z0-9]/g, "").slice(0, 6) || "CUST").toUpperCase() + Math.floor(Math.random() * 90 + 10);
+      catId = `CAT-${Date.now()}`;
+      await client.execute({
+        sql: `INSERT INTO inventory_categories (id, shop_id, name, code) VALUES (?, ?, ?, ?)`,
+        args: [catId, shopId, catName, code]
+      });
+    }
     if (!catId) {
+      await ensureShopInventoryDefaults(shopId);
       const catRes = await client.execute({
         sql: `SELECT id FROM inventory_categories WHERE shop_id = ? LIMIT 1`,
         args: [shopId]
       });
-      if (catRes.rows.length > 0) {
-        catId = catRes.rows[0].id;
-      } else {
-        catId = `CAT-${Date.now()}`;
-        await client.execute({
-          sql: `INSERT INTO inventory_categories (id, shop_id, name, code) VALUES (?, ?, 'General Spares', 'GEN')`,
-          args: [catId, shopId]
-        });
-      }
+      catId = String(catRes.rows[0].id);
     }
     await client.execute({
       sql: `INSERT INTO inventory_items (
               id, shop_id, sku, name, category_id, item_type, serial_number,
               cost_price, selling_price, hsn_code, tax_rate, quantity_on_hand,
-              min_reorder_level, location_id, supplier_id, warranty_months
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              min_reorder_level, location_id, supplier_id, salvage_source_id, warranty_months
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         itemId,
         shopId,
         finalSku,
-        name.trim(),
+        String(name).trim(),
         catId,
         itemType,
-        serialNumber ? serialNumber.trim() : null,
-        Number(costPrice),
-        Number(sellingPrice),
-        hsnCode,
-        Number(taxRate),
-        Number(quantityOnHand),
-        Number(minReorderLevel),
+        serialNumber ? String(serialNumber).trim() : null,
+        Number(costPrice || 0),
+        Number(sellingPrice || 0),
+        hsnCode || "8471",
+        Number(taxRate ?? 18),
+        qty,
+        Number(minReorderLevel ?? 2),
         locationId || null,
         supplierId || null,
-        Number(warrantyMonths)
+        salvageSourceId || null,
+        Number(warrantyMonths || 0)
       ]
+    });
+    await client.execute({
+      sql: `INSERT INTO inventory_transactions (
+              id, shop_id, item_id, transaction_type, quantity_delta, balance_after, reference_type, notes, created_by
+            ) VALUES (?, ?, ?, 'INITIAL_STOCK', ?, ?, 'MANUAL', 'Initial stock creation', ?)`,
+      args: [`ITX-${Date.now()}`, shopId, itemId, qty, qty, req.user.userId]
     });
     res.json({
       success: true,
       data: {
         id: itemId,
+        itemId,
         sku: finalSku,
-        quantityOnHand: Number(quantityOnHand),
-        sellingPrice: Number(sellingPrice)
+        quantityOnHand: qty,
+        sellingPrice: Number(sellingPrice || 0)
+      }
+    });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+inventoryRouter.get("/salvage", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    const client = getClient();
+    const result = await client.execute({
+      sql: `SELECT
+              sd.*,
+              COALESCE(u.full_name, 'Workshop Staff') as dismantled_by_name,
+              j.job_number as original_job_number,
+              c.full_name as original_customer_name,
+              (SELECT COUNT(*) FROM salvage_parts sp WHERE sp.salvage_device_id = sd.id AND sp.shop_id = sd.shop_id) as harvested_parts_count,
+              (SELECT COALESCE(SUM(sp.estimated_value), 0) FROM salvage_parts sp WHERE sp.salvage_device_id = sd.id AND sp.shop_id = sd.shop_id) as total_harvested_value
+            FROM salvage_devices sd
+            LEFT JOIN users u ON sd.dismantled_by = u.id
+            LEFT JOIN service_jobs j ON sd.original_service_job_id = j.id
+            LEFT JOIN customers c ON j.customer_id = c.id
+            WHERE sd.shop_id = ?
+            ORDER BY sd.created_at DESC`,
+      args: [shopId]
+    });
+    res.json({ success: true, data: result.rows });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+inventoryRouter.get("/salvage/:id", async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user.shopId;
+    const client = getClient();
+    const devRes = await client.execute({
+      sql: `SELECT * FROM salvage_devices WHERE shop_id = ? AND id = ?`,
+      args: [shopId, id]
+    });
+    if (devRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Salvage device not found." });
+    }
+    const partsRes = await client.execute({
+      sql: `SELECT * FROM salvage_parts WHERE shop_id = ? AND salvage_device_id = ? ORDER BY created_at DESC`,
+      args: [shopId, id]
+    });
+    res.json({
+      success: true,
+      data: {
+        device: devRes.rows[0],
+        harvestedParts: partsRes.rows
       }
     });
   } catch (error62) {
@@ -99017,13 +100049,15 @@ inventoryRouter.post("/salvage", async (req, res) => {
     const client = getClient();
     const {
       originalJobId,
+      originalServiceJobId,
       equipmentType,
       brand,
       modelName,
       serialNumber,
+      acquisitionType = "CUSTOMER_SCRAP_DONATION",
       acquisitionCost = 0,
+      notes,
       harvestedParts = []
-      // array of { partName, testedCondition, estimatedValue, sellingPrice }
     } = req.body;
     const countRes = await client.execute({
       sql: `SELECT COUNT(*) as count FROM salvage_devices WHERE shop_id = ?`,
@@ -99035,19 +100069,21 @@ inventoryRouter.post("/salvage", async (req, res) => {
     await client.execute({
       sql: `INSERT INTO salvage_devices (
               id, shop_id, salvage_code, original_service_job_id, equipment_type,
-              brand, model_name, serial_number, acquisition_cost, dismantled_by
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              brand, model_name, serial_number, acquisition_type, acquisition_cost, dismantled_by, notes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         salvageId,
         shopId,
         salvageCode,
-        originalJobId || null,
-        equipmentType,
-        brand,
-        modelName,
+        originalServiceJobId || originalJobId || null,
+        equipmentType || "LAPTOP",
+        brand || "Unknown",
+        modelName || "Donor Unit",
         serialNumber || null,
-        Number(acquisitionCost),
-        req.user.userId
+        acquisitionType,
+        Number(acquisitionCost || 0),
+        req.user.userId,
+        notes || null
       ]
     });
     for (const p of harvestedParts) {
@@ -99081,35 +100117,165 @@ inventoryRouter.post("/salvage", async (req, res) => {
           salvageId
         ]
       });
+      await client.execute({
+        sql: `INSERT INTO salvage_parts (
+                id, shop_id, salvage_device_id, inventory_item_id, part_name, serial_number, tested_condition, estimated_value
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [
+          `SPART-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          shopId,
+          salvageId,
+          partItemId,
+          p.partName,
+          p.serialNumber || null,
+          p.testedCondition || "GRADE_A_WORKING",
+          Number(p.estimatedValue || 0)
+        ]
+      });
     }
-    res.json({ success: true, data: { salvageCode, partsHarvestedCount: harvestedParts.length } });
+    res.json({ success: true, data: { salvageId, salvageCode, partsHarvestedCount: harvestedParts.length } });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+inventoryRouter.post("/salvage/:id/harvest", async (req, res) => {
+  try {
+    const salvageDeviceId = String(req.params.id);
+    const shopId = req.user.shopId;
+    const { harvestedParts = [] } = req.body;
+    const client = getClient();
+    const devRes = await client.execute({
+      sql: `SELECT * FROM salvage_devices WHERE shop_id = ? AND id = ?`,
+      args: [shopId, salvageDeviceId]
+    });
+    if (devRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: "Salvage donor unit not found." });
+    }
+    const dev = devRes.rows[0];
+    const createdItemIds = [];
+    await ensureShopInventoryDefaults(shopId);
+    const fallbackCatRes = await client.execute({
+      sql: `SELECT id FROM inventory_categories WHERE shop_id = ? LIMIT 1`,
+      args: [shopId]
+    });
+    const fallbackCatId = String(fallbackCatRes.rows[0].id);
+    for (const p of harvestedParts) {
+      const partItemId = `HARV-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+      const partSku = `SP-${dev.salvage_code}-${Math.floor(100 + Math.random() * 900)}`;
+      const catId = p.categoryId || fallbackCatId;
+      await client.execute({
+        sql: `INSERT INTO inventory_items (
+                id, shop_id, sku, name, category_id, item_type, serial_number,
+                cost_price, selling_price, quantity_on_hand, location_id, salvage_source_id
+              ) VALUES (?, ?, ?, ?, ?, 'SALVAGED_PART', ?, ?, ?, 1, ?, ?)`,
+        args: [
+          partItemId,
+          shopId,
+          partSku,
+          `${p.partName} (${dev.brand} ${dev.model_name})`,
+          catId,
+          p.serialNumber || null,
+          Number(p.estimatedValue || 0),
+          Number(p.sellingPrice || p.estimatedValue || 0),
+          p.locationId || null,
+          salvageDeviceId
+        ]
+      });
+      await client.execute({
+        sql: `INSERT INTO salvage_parts (
+                id, shop_id, salvage_device_id, inventory_item_id, part_name, serial_number, tested_condition, estimated_value
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [
+          `SPART-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          shopId,
+          salvageDeviceId,
+          partItemId,
+          p.partName,
+          p.serialNumber || null,
+          p.testedCondition || "GRADE_A_WORKING",
+          Number(p.estimatedValue || 0)
+        ]
+      });
+      createdItemIds.push(partItemId);
+    }
+    res.json({
+      success: true,
+      data: {
+        salvageId: salvageDeviceId,
+        harvestedCount: createdItemIds.length,
+        createdItemIds
+      }
+    });
   } catch (error62) {
     res.status(500).json({ success: false, error: error62.message });
   }
 });
 inventoryRouter.put("/items/:id", async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const shopId = req.user.shopId;
     const client = getClient();
     const existingRes = await client.execute({
-      sql: `SELECT id FROM inventory_items WHERE shop_id = ? AND id = ?`,
+      sql: `SELECT * FROM inventory_items WHERE shop_id = ? AND id = ?`,
       args: [shopId, id]
     });
     if (existingRes.rows.length === 0) {
       res.status(404).json({ success: false, error: "Inventory item not found in current shop organization." });
       return;
     }
+    const currentItem = existingRes.rows[0];
+    const previousQuantity = Number(currentItem.quantity_on_hand || 0);
     const {
       name,
       costPrice,
       sellingPrice,
       quantityOnHand,
+      quantityDelta,
+      transactionType = "ADJUSTMENT",
+      referenceType = "MANUAL",
+      referenceId,
+      notes,
+      reason,
       minReorderLevel,
       locationId,
       supplierId,
       serialNumber
     } = req.body;
+    if (quantityDelta !== void 0 && Number(quantityDelta) !== 0) {
+      const delta = Number(quantityDelta);
+      const newQuantity = Math.max(0, previousQuantity + delta);
+      await client.execute({
+        sql: `UPDATE inventory_items SET quantity_on_hand = ? WHERE shop_id = ? AND id = ?`,
+        args: [newQuantity, shopId, id]
+      });
+      await client.execute({
+        sql: `INSERT INTO inventory_transactions (
+                id, shop_id, item_id, transaction_type, quantity_delta, balance_after, reference_type, reference_id, notes, created_by
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [
+          `ITX-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          shopId,
+          id,
+          transactionType,
+          delta,
+          newQuantity,
+          referenceType,
+          referenceId || null,
+          notes || reason || "Manual stock adjustment",
+          req.user.userId
+        ]
+      });
+      return res.json({
+        success: true,
+        data: {
+          itemId: id,
+          previousQuantity,
+          newQuantity,
+          delta
+        },
+        message: "Stock quantity adjusted successfully."
+      });
+    }
     const updates = [];
     const args = [];
     if (name !== void 0) {
@@ -100186,10 +101352,19 @@ reportsRouter.get("/overview", async (req, res) => {
     });
     const inv = invRes.rows[0];
     const crmRes = await client.execute({
-      sql: `SELECT COUNT(*) as total_customers FROM customers WHERE shop_id = ?`,
-      args: [shopId]
+      sql: `SELECT
+              (SELECT COUNT(*) FROM customers WHERE shop_id = ?) as total_customers,
+              (SELECT COUNT(*) FROM warranties WHERE shop_id = ? AND status = 'ACTIVE') as active_warranties,
+              (SELECT COUNT(*) FROM warranties WHERE shop_id = ? AND status = 'CLAIMED') as warranty_claims_handled`,
+      args: [shopId, shopId, shopId]
     });
     const crm = crmRes.rows[0];
+    const salvageRes = await client.execute({
+      sql: `SELECT COUNT(*) as salvage_devices_count, COALESCE(SUM(acquisition_cost), 0) as salvage_acquisitions_cost
+            FROM salvage_devices WHERE shop_id = ?`,
+      args: [shopId]
+    });
+    const salv = salvageRes.rows[0];
     const recentRes = await client.execute({
       sql: `SELECT j.id, j.job_number, j.current_status, j.priority, j.created_at,
                    c.full_name as customer_name, c.primary_phone as customer_phone,
@@ -100224,10 +101399,14 @@ reportsRouter.get("/overview", async (req, res) => {
           totalSkus: Number(inv.total_skus) || 0,
           totalUnitsInStock: Number(inv.total_units) || 0,
           stockValuation: Number(inv.stock_valuation) || 0,
-          lowStockAlerts: Number(inv.low_stock_alerts) || 0
+          lowStockAlerts: Number(inv.low_stock_alerts) || 0,
+          salvageDevicesCount: Number(salv.salvage_devices_count) || 0,
+          salvageAcquisitionsCost: Number(salv.salvage_acquisitions_cost) || 0
         },
         crm: {
-          totalCustomers: Number(crm.total_customers) || 0
+          totalCustomers: Number(crm.total_customers) || 0,
+          activeWarranties: Number(crm.active_warranties) || 0,
+          warrantyClaimsHandled: Number(crm.warranty_claims_handled) || 0
         },
         recentJobs: recentRes.rows
       }
@@ -100305,6 +101484,44 @@ reportsRouter.get("/failure-breakdown", async (req, res) => {
       args: [shopId]
     });
     res.json({ success: true, data: result.rows });
+  } catch (error62) {
+    res.status(500).json({ success: false, error: error62.message });
+  }
+});
+reportsRouter.get("/technician-performance", async (req, res) => {
+  try {
+    const shopId = req.user.shopId;
+    const client = getClient();
+    const result = await client.execute({
+      sql: `SELECT
+              u.id,
+              u.full_name,
+              COUNT(DISTINCT j.id) as total_assigned_jobs,
+              COALESCE(SUM(a.time_spent_minutes), 0) as total_minutes_logged,
+              COUNT(DISTINCT CASE WHEN j.current_status IN ('REPAIR_COMPLETED','QUALITY_CHECK','READY_FOR_DELIVERY','DELIVERED') THEN j.id END) as completed_repairs,
+              COUNT(DISTINCT CASE WHEN j.current_status = 'UNREPAIRABLE' THEN j.id END) as unrepairable_count
+            FROM users u
+            LEFT JOIN service_jobs j ON j.assigned_technician_id = u.id AND j.shop_id = u.shop_id
+            LEFT JOIN job_repair_activities a ON a.technician_id = u.id AND a.shop_id = u.shop_id
+            WHERE u.shop_id = ? AND u.is_active = 1
+            GROUP BY u.id, u.full_name
+            ORDER BY completed_repairs DESC, total_assigned_jobs DESC`,
+      args: [shopId]
+    });
+    res.json({
+      success: true,
+      data: result.rows.map((r) => {
+        const row = r;
+        return {
+          id: row.id,
+          full_name: row.full_name,
+          total_assigned_jobs: Number(row.total_assigned_jobs || 0),
+          total_minutes_logged: Number(row.total_minutes_logged || 0),
+          completed_repairs: Number(row.completed_repairs || 0),
+          unrepairable_count: Number(row.unrepairable_count || 0)
+        };
+      })
+    });
   } catch (error62) {
     res.status(500).json({ success: false, error: error62.message });
   }
@@ -101500,9 +102717,17 @@ storageRouter.use("/files", async (req, res) => {
 var app = (0, import_express14.default)();
 app.set("trust proxy", 1);
 app.use((req, _res, next) => {
-  const vercelPath = req.headers["x-matched-path"] || req.headers["x-vercel-matched-path"];
-  if (typeof vercelPath === "string" && vercelPath.startsWith("/api") && req.url === "/api") {
-    req.url = vercelPath;
+  const urlObj = new URL(req.url, "http://localhost");
+  const queryPath = urlObj.searchParams.get("__path");
+  if (queryPath && (queryPath.startsWith("/api") || queryPath.startsWith("/storage"))) {
+    urlObj.searchParams.delete("__path");
+    const qs = urlObj.searchParams.toString();
+    req.url = `${queryPath}${qs ? `?${qs}` : ""}`;
+  } else {
+    const vercelPath = req.headers["x-matched-path"] || req.headers["x-vercel-matched-path"];
+    if (typeof vercelPath === "string" && vercelPath.startsWith("/api") && req.url === "/api") {
+      req.url = vercelPath;
+    }
   }
   next();
 });

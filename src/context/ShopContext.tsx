@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { useAuth } from './AuthContext.tsx';
-import { saasApi } from '../api/client.ts';
+import { saasApi, getAuthToken } from '../api/client.ts';
 
 export interface ShopSettings {
   shopName: string;
@@ -58,7 +58,12 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const fetchDbSettings = useCallback(async () => {
     try {
-      // 1. Try fetching from Cloud /api/shops/me
+      // Do not query tenant shop endpoint when unauthenticated or logged in as Super-Admin
+      if (!getAuthToken() || !currentUser?.shopId || currentUser.isSuperAdmin || currentUser.shopId === 'VENDOR_PLATFORM') {
+        return;
+      }
+
+      // 1. Fetch tenant settings from Cloud /api/shops/me
       if (saasApi.shops?.getMe) {
         const res = await saasApi.shops.getMe();
         if (res.success && res.data) {
@@ -89,40 +94,10 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         }
       }
-
-      // 2. Fallback to electronAPI.system.getSettings
-      if (window.electronAPI?.system?.getSettings) {
-        const res = await window.electronAPI.system.getSettings();
-        if (res.success && res.data) {
-          const dbSettings = res.data;
-          const currentShopId = currentUser?.shopId || 'default';
-          const p = `ktech_${currentShopId}_`;
-
-          setShopSettings((prev) => {
-            const updated: ShopSettings = {
-              shopName: dbSettings['shop.name'] || prev.shopName || fallbackName,
-              tagline: dbSettings['shop.tagline'] || prev.tagline || DEFAULT_SHOP_TAGLINE,
-              phone: dbSettings['shop.phone'] || prev.phone,
-              address: dbSettings['shop.address'] || prev.address,
-              gstin: dbSettings['shop.gstin'] || prev.gstin,
-              upiId: dbSettings['shop.upi_id'] || prev.upiId,
-            };
-
-            if (updated.shopName) localStorage.setItem(`${p}shop_name`, updated.shopName);
-            if (updated.tagline) localStorage.setItem(`${p}shop_tagline`, updated.tagline);
-            if (updated.phone) localStorage.setItem(`${p}shop_phone`, updated.phone);
-            if (updated.address) localStorage.setItem(`${p}shop_address`, updated.address);
-            if (updated.gstin) localStorage.setItem(`${p}shop_gstin`, updated.gstin);
-            if (updated.upiId) localStorage.setItem(`${p}shop_upi`, updated.upiId);
-
-            return updated;
-          });
-        }
-      }
     } catch (err) {
       console.warn('Could not load shop settings from DB:', err);
     }
-  }, [currentUser?.shopId, currentUser?.shopName, fallbackName]);
+  }, [currentUser?.shopId, currentUser?.shopName, currentUser?.isSuperAdmin]);
 
   // Sync with DB settings on mount and whenever tenant user logs in or changes
   useEffect(() => {
@@ -142,7 +117,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (newSettings.upiId !== undefined) localStorage.setItem(`${p}shop_upi`, newSettings.upiId);
 
         // 1. Persist directly to Cloud database via REST PUT /api/shops/me
-        if (saasApi.shops?.updateMe) {
+        if (getAuthToken() && currentUser?.shopId && !currentUser.isSuperAdmin && saasApi.shops?.updateMe) {
           saasApi.shops
             .updateMe({
               name: newSettings.shopName,

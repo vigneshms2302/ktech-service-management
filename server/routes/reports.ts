@@ -51,14 +51,25 @@ reportsRouter.get('/overview', async (req, res) => {
     });
     const inv = invRes.rows[0] as Record<string, unknown>;
 
-    // 4. CRM summary
+    // 4. CRM & Warranty summary
     const crmRes = await client.execute({
-      sql: `SELECT COUNT(*) as total_customers FROM customers WHERE shop_id = ?`,
-      args: [shopId],
+      sql: `SELECT
+              (SELECT COUNT(*) FROM customers WHERE shop_id = ?) as total_customers,
+              (SELECT COUNT(*) FROM warranties WHERE shop_id = ? AND status = 'ACTIVE') as active_warranties,
+              (SELECT COUNT(*) FROM warranties WHERE shop_id = ? AND status = 'CLAIMED') as warranty_claims_handled`,
+      args: [shopId, shopId, shopId],
     });
     const crm = crmRes.rows[0] as Record<string, unknown>;
 
-    // 5. Recent jobs (last 6)
+    // 5. Salvage summary
+    const salvageRes = await client.execute({
+      sql: `SELECT COUNT(*) as salvage_devices_count, COALESCE(SUM(acquisition_cost), 0) as salvage_acquisitions_cost
+            FROM salvage_devices WHERE shop_id = ?`,
+      args: [shopId],
+    });
+    const salv = salvageRes.rows[0] as Record<string, unknown>;
+
+    // 6. Recent jobs (last 6)
     const recentRes = await client.execute({
       sql: `SELECT j.id, j.job_number, j.current_status, j.priority, j.created_at,
                    c.full_name as customer_name, c.primary_phone as customer_phone,
@@ -95,9 +106,13 @@ reportsRouter.get('/overview', async (req, res) => {
           totalUnitsInStock: Number(inv.total_units) || 0,
           stockValuation: Number(inv.stock_valuation) || 0,
           lowStockAlerts: Number(inv.low_stock_alerts) || 0,
+          salvageDevicesCount: Number(salv.salvage_devices_count) || 0,
+          salvageAcquisitionsCost: Number(salv.salvage_acquisitions_cost) || 0,
         },
         crm: {
           totalCustomers: Number(crm.total_customers) || 0,
+          activeWarranties: Number(crm.active_warranties) || 0,
+          warrantyClaimsHandled: Number(crm.warranty_claims_handled) || 0,
         },
         recentJobs: recentRes.rows,
       },
@@ -187,6 +202,48 @@ reportsRouter.get('/failure-breakdown', async (req, res) => {
     });
 
     res.json({ success: true, data: result.rows });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// ── Technician Performance Leaderboard ────────────────────────────
+reportsRouter.get('/technician-performance', async (req, res) => {
+  try {
+    const shopId = req.user!.shopId;
+    const client = getClient();
+
+    const result = await client.execute({
+      sql: `SELECT
+              u.id,
+              u.full_name,
+              COUNT(DISTINCT j.id) as total_assigned_jobs,
+              COALESCE(SUM(a.time_spent_minutes), 0) as total_minutes_logged,
+              COUNT(DISTINCT CASE WHEN j.current_status IN ('REPAIR_COMPLETED','QUALITY_CHECK','READY_FOR_DELIVERY','DELIVERED') THEN j.id END) as completed_repairs,
+              COUNT(DISTINCT CASE WHEN j.current_status = 'UNREPAIRABLE' THEN j.id END) as unrepairable_count
+            FROM users u
+            LEFT JOIN service_jobs j ON j.assigned_technician_id = u.id AND j.shop_id = u.shop_id
+            LEFT JOIN job_repair_activities a ON a.technician_id = u.id AND a.shop_id = u.shop_id
+            WHERE u.shop_id = ? AND u.is_active = 1
+            GROUP BY u.id, u.full_name
+            ORDER BY completed_repairs DESC, total_assigned_jobs DESC`,
+      args: [shopId],
+    });
+
+    res.json({
+      success: true,
+      data: result.rows.map((r) => {
+        const row = r as Record<string, unknown>;
+        return {
+          id: row.id,
+          full_name: row.full_name,
+          total_assigned_jobs: Number(row.total_assigned_jobs || 0),
+          total_minutes_logged: Number(row.total_minutes_logged || 0),
+          completed_repairs: Number(row.completed_repairs || 0),
+          unrepairable_count: Number(row.unrepairable_count || 0),
+        };
+      }),
+    });
   } catch (error: unknown) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }

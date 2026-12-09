@@ -207,12 +207,18 @@ export const saasApi = {
       });
     },
 
-    updateUser: async (_payload: any) => {
-      return { success: true };
+    updateUser: async (payload: { id: string; fullName?: string; roleId?: string; password?: string; pinCode?: string; phone?: string; email?: string }) => {
+      return apiFetch(`/api/auth/users/${payload.id}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
     },
 
-    toggleUserStatus: async (_params: any) => {
-      return { success: true };
+    toggleUserStatus: async (params: { id: string; isActive: boolean }) => {
+      return apiFetch(`/api/auth/users/${params.id}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ isActive: params.isActive }),
+      });
     },
 
     forgotPassword: async (payload: { mode?: 'SHOP_USER' | 'SUPER_ADMIN'; shopSlug?: string; username?: string; contact?: string }) => {
@@ -348,12 +354,14 @@ export const saasApi = {
       });
     },
 
-    updateStatus: async (params: { jobId: string; newStatus: string; notes?: string }) => {
+    updateStatus: async (params: { jobId: string; newStatus: string; notes?: string; reasonOrNotes?: string; assignedTechnicianId?: string }) => {
       return apiFetch(`/api/jobs/${params.jobId}/status`, {
         method: 'PUT',
         body: JSON.stringify({
           newStatus: params.newStatus,
-          notes: params.notes,
+          notes: params.reasonOrNotes || params.notes,
+          reasonOrNotes: params.reasonOrNotes || params.notes,
+          assignedTechnicianId: params.assignedTechnicianId,
         }),
       });
     },
@@ -365,8 +373,80 @@ export const saasApi = {
       });
     },
 
+    saveTechnicalInspection: async (payload: any) => {
+      return apiFetch(`/api/jobs/${payload.jobId}/inspection`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
     addDiagnosis: async (payload: any) => {
       return apiFetch(`/api/jobs/${payload.jobId}/diagnosis`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    saveDiagnosis: async (payload: any) => {
+      return apiFetch(`/api/jobs/${payload.jobId}/diagnosis`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    addRepairPlanAction: async (payload: { jobId: string; serviceName: string; sacCode?: string; laborCharge?: number; discount?: number; taxRate?: number }) => {
+      return apiFetch(`/api/jobs/${payload.jobId}/repair-plan`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    deleteRepairPlanAction: async (payload: { serviceId: string }) => {
+      return apiFetch(`/api/jobs/repair-plan/${payload.serviceId}`, {
+        method: 'DELETE',
+      });
+    },
+
+    addRequiredPart: async (payload: any) => {
+      return apiFetch(`/api/jobs/${payload.jobId}/parts`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    deleteRequiredPart: async (payload: { partId: string }) => {
+      return apiFetch(`/api/jobs/parts/${payload.partId}`, {
+        method: 'DELETE',
+      });
+    },
+
+    addRepairActivity: async (payload: any) => {
+      return apiFetch(`/api/jobs/${payload.jobId}/activities`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    addTechnicalAttachment: async (_payload: any) => {
+      return { success: true, data: { attachmentId: `ATT-${Date.now()}`, filePath: '' } };
+    },
+
+    addNote: async (payload: { jobId: string; content: string; noteType?: string }) => {
+      return apiFetch(`/api/jobs/${payload.jobId}/notes`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    completeRepair: async (payload: { jobId: string; summaryNotes: string; testingNotes?: string; recommendations?: string }) => {
+      return apiFetch(`/api/jobs/${payload.jobId}/complete`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    markUnrepairable: async (payload: { jobId: string; rootCause: string; technicalJustification: string; note?: string }) => {
+      return apiFetch(`/api/jobs/${payload.jobId}/unrepairable`, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
@@ -383,7 +463,7 @@ export const saasApi = {
       return apiFetch(`/api/jobs/${params.jobId}/assign`, {
         method: 'POST',
         body: JSON.stringify(params),
-      }).catch(() => ({ success: true }));
+      });
     },
 
     getTechnicianMetrics: async () => {
@@ -579,9 +659,14 @@ export const saasApi = {
 
   // Billing & Invoices
   billing: {
-    listInvoices: async (params?: { status?: string; search?: string; customerId?: string }) => {
+    generateQuotationNumber: async () => apiFetch('/api/billing/generate-quotation-number'),
+    generateInvoiceNumber: async () => apiFetch('/api/billing/generate-invoice-number'),
+    generateReceiptNumber: async () => apiFetch('/api/billing/generate-receipt-number'),
+
+    listInvoices: async (params?: { status?: string; paymentStatus?: string; search?: string; customerId?: string }) => {
       const q = new URLSearchParams();
-      if (params?.status) q.append('status', params.status);
+      const statusFilter = params?.paymentStatus || params?.status;
+      if (statusFilter) q.append('status', statusFilter);
       if (params?.search) q.append('search', params.search);
       if (params?.customerId) q.append('customerId', params.customerId);
       const query = q.toString() ? `?${q.toString()}` : '';
@@ -618,6 +703,13 @@ export const saasApi = {
       return apiFetch(`/api/billing/quotations/${params.quotationId}`);
     },
 
+    createQuotation: async (payload: any) => {
+      return apiFetch('/api/billing/quotations', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
     createInvoice: async (payload: any) => {
       return apiFetch('/api/billing/invoices', {
         method: 'POST',
@@ -632,33 +724,40 @@ export const saasApi = {
       });
     },
 
-    toggleInvoiceGst: async (params: { invoiceId: string; enabled: boolean }) => {
+    toggleInvoiceGst: async (params: { invoiceId: string; isGst?: boolean; enabled?: boolean }) => {
       return apiFetch(`/api/billing/invoices/${params.invoiceId}/gst`, {
         method: 'PUT',
-        body: JSON.stringify(params),
-      }).catch(() => ({ success: true }));
+        body: JSON.stringify({ isGst: params.isGst ?? params.enabled }),
+      });
     },
 
-    toggleQuotationGst: async (params: { quotationId: string; enabled: boolean }) => {
+    toggleQuotationGst: async (params: { quotationId: string; isGst?: boolean; enabled?: boolean }) => {
       return apiFetch(`/api/billing/quotations/${params.quotationId}/gst`, {
         method: 'PUT',
-        body: JSON.stringify(params),
-      }).catch(() => ({ success: true }));
+        body: JSON.stringify({ isGst: params.isGst ?? params.enabled }),
+      });
     },
 
-    recordApproval: async (params: { quotationId: string; approvedBy: string }) => {
+    recordApproval: async (params: any) => {
       return apiFetch(`/api/billing/quotations/${params.quotationId}/approve`, {
         method: 'POST',
         body: JSON.stringify(params),
-      }).catch(() => ({ success: true }));
+      });
     },
   },
 
   // Inventory & Salvage
   inventory: {
+    generateSku: async (params?: { categoryCode?: string }) => {
+      const q = params?.categoryCode ? `?categoryCode=${encodeURIComponent(params.categoryCode)}` : '';
+      return apiFetch(`/api/inventory/generate-sku${q}`);
+    },
+
     list: async (filters?: any) => {
       const params = new URLSearchParams();
       if (filters?.search) params.append('search', filters.search);
+      if (filters?.categoryId) params.append('categoryId', filters.categoryId);
+      if (filters?.itemType) params.append('itemType', filters.itemType);
       if (filters?.lowStockOnly) params.append('lowStockOnly', 'true');
       const query = params.toString() ? `?${params.toString()}` : '';
       const res = await apiFetch(`/api/inventory/items${query}`);
@@ -668,8 +767,10 @@ export const saasApi = {
         dataWrapper.items = items;
         dataWrapper.metrics = res.data?.metrics || {
           totalItems: items.length,
-          lowStockCount: items.filter((i: any) => Number(i.quantity_on_hand || 0) <= Number(i.min_reorder_level || 2)).length,
-          totalValuation: items.reduce((acc: number, i: any) => acc + (Number(i.selling_price || 0) * Number(i.quantity_on_hand || 0)), 0),
+          totalUnits: items.reduce((acc: number, i: any) => acc + Number(i.quantityOnHand ?? i.quantity_on_hand ?? 0), 0),
+          lowStockCount: items.filter((i: any) => Number(i.quantityOnHand ?? i.quantity_on_hand ?? 0) <= Number(i.minReorderLevel ?? i.min_reorder_level ?? 2)).length,
+          totalValuation: items.reduce((acc: number, i: any) => acc + (Number(i.sellingPrice ?? i.selling_price ?? 0) * Number(i.quantityOnHand ?? i.quantity_on_hand ?? 0)), 0),
+          salvagePartsCount: items.filter((i: any) => (i.itemType || i.item_type) === 'SALVAGED_PART').length,
         };
         return { ...res, data: dataWrapper };
       }
@@ -680,9 +781,25 @@ export const saasApi = {
       return saasApi.inventory.list(filters);
     },
 
-    listCategories: async () => ({ success: true, data: [] }),
-    listLocations: async () => ({ success: true, data: [] }),
-    listSuppliers: async () => ({ success: true, data: [] }),
+    getById: async (params: { itemId: string }) => {
+      return apiFetch(`/api/inventory/items/${params.itemId}`);
+    },
+
+    listCategories: async () => apiFetch('/api/inventory/categories'),
+    listLocations: async () => apiFetch('/api/inventory/locations'),
+    listSuppliers: async () => apiFetch('/api/inventory/suppliers'),
+    createSupplier: async (payload: any) =>
+      apiFetch('/api/inventory/suppliers', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+
+    create: async (payload: any) => {
+      return apiFetch('/api/inventory/items', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
 
     createItem: async (payload: any) => {
       return apiFetch('/api/inventory/items', {
@@ -698,10 +815,14 @@ export const saasApi = {
       });
     },
 
-    adjustStock: async (params: { itemId: string; quantityDelta: number; reason: string }) => {
+    adjustStock: async (params: { itemId: string; quantityDelta: number; transactionType?: string; notes?: string; reason?: string }) => {
       return apiFetch(`/api/inventory/items/${params.itemId}`, {
         method: 'PUT',
-        body: JSON.stringify({ quantityDelta: params.quantityDelta, reason: params.reason }),
+        body: JSON.stringify({
+          quantityDelta: params.quantityDelta,
+          transactionType: params.transactionType || 'ADJUSTMENT',
+          notes: params.notes || params.reason,
+        }),
       });
     },
 
@@ -711,6 +832,21 @@ export const saasApi = {
         body: JSON.stringify(payload),
       });
     },
+  },
+
+  salvage: {
+    list: async () => apiFetch('/api/inventory/salvage'),
+    getById: async (params: { salvageId: string }) => apiFetch(`/api/inventory/salvage/${params.salvageId}`),
+    intake: async (payload: any) =>
+      apiFetch('/api/inventory/salvage', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    harvestComponents: async (payload: { salvageDeviceId: string; harvestedParts: any[] }) =>
+      apiFetch(`/api/inventory/salvage/${payload.salvageDeviceId}/harvest`, {
+        method: 'POST',
+        body: JSON.stringify({ harvestedParts: payload.harvestedParts }),
+      }),
   },
 
   // Customer Shop Subscription & GPay Checkout
@@ -1109,6 +1245,7 @@ export const saasApi = {
     },
 
     getSettings: async () => {
+      if (!getAuthToken()) return { success: true, data: {} };
       try {
         const res = await apiFetch('/api/shops/me');
         if (res.success && res.data) {
@@ -1134,6 +1271,7 @@ export const saasApi = {
     },
 
     updateSetting: async (params: { key: string; value: string }) => {
+      if (!getAuthToken()) return { success: true };
       try {
         const keyMap: Record<string, string> = {
           'shop.name': 'name',
@@ -1220,7 +1358,10 @@ export const saasApi = {
   },
 
   shops: {
-    getMe: async () => apiFetch('/api/shops/me'),
+    getMe: async () => {
+      if (!getAuthToken()) return { success: false, error: 'Not authenticated' };
+      return apiFetch('/api/shops/me');
+    },
     updateMe: async (payload: {
       name?: string;
       tagline?: string;

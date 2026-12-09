@@ -54,6 +54,8 @@ export const updateJobSchema = z.object({
 export const updateJobStatusSchema = z.object({
   newStatus: z.string().min(1, 'New status is required'),
   notes: z.string().optional(),
+  reasonOrNotes: z.string().optional(),
+  assignedTechnicianId: z.string().optional().nullable(),
 });
 
 export const jobInspectionSchema = z.object({
@@ -62,15 +64,28 @@ export const jobInspectionSchema = z.object({
   motherboardStatus: z.string().optional().nullable(),
   bodyCondition: z.string().optional().nullable(),
   waterDamage: z.boolean().optional(),
+  waterDamageDetected: z.boolean().optional(),
   shortCircuit: z.boolean().optional(),
+  shortCircuitDetected: z.boolean().optional(),
   notes: z.string().optional().nullable(),
+  inspectionNotes: z.string().optional().nullable(),
+  checklistItems: z.array(z.object({ name: z.string(), isChecked: z.boolean() })).optional(),
+  transitionToUnderInspection: z.boolean().optional(),
 });
 
 export const jobDiagnosisSchema = z.object({
-  rootCause: z.string().min(1, 'Root cause analysis is required'),
-  voltageRails: z.record(z.string(), z.any()).optional().nullable(),
+  rootCause: z.string().optional(),
+  rootCauseAnalysis: z.string().optional(),
+  faultCategory: z.string().optional().nullable(),
+  voltageRails: z.any().optional().nullable(),
+  voltageRailsChecked: z.any().optional().nullable(),
   faultyComponents: z.string().optional().nullable(),
+  faultyComponentsIdentified: z.string().optional().nullable(),
   recommendedAction: z.string().optional().nullable(),
+  diagnosticOutcome: z.string().optional().nullable(),
+  transitionStatus: z.boolean().optional(),
+}).refine((data) => Boolean((data.rootCause && data.rootCause.trim()) || (data.rootCauseAnalysis && data.rootCauseAnalysis.trim())), {
+  message: 'Root cause analysis is required',
 });
 
 // ── Customer Schemas ─────────────────────────────────────────────────────────

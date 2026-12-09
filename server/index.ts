@@ -24,9 +24,17 @@ app.set('trust proxy', 1);
 
 // ── Serverless Path Normalizer (Restores original route from Vercel rewrites) ──
 app.use((req, _res, next) => {
-  const vercelPath = req.headers['x-matched-path'] || req.headers['x-vercel-matched-path'];
-  if (typeof vercelPath === 'string' && vercelPath.startsWith('/api') && req.url === '/api') {
-    req.url = vercelPath;
+  const urlObj = new URL(req.url, 'http://localhost');
+  const queryPath = urlObj.searchParams.get('__path');
+  if (queryPath && (queryPath.startsWith('/api') || queryPath.startsWith('/storage'))) {
+    urlObj.searchParams.delete('__path');
+    const qs = urlObj.searchParams.toString();
+    req.url = `${queryPath}${qs ? `?${qs}` : ''}`;
+  } else {
+    const vercelPath = req.headers['x-matched-path'] || req.headers['x-vercel-matched-path'];
+    if (typeof vercelPath === 'string' && vercelPath.startsWith('/api') && req.url === '/api') {
+      req.url = vercelPath;
+    }
   }
   next();
 });

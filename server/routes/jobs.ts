@@ -624,7 +624,8 @@ const updateJobStatusHandler = async (req: Request, res: Response) => {
 
   try {
     const id = String(req.params.id);
-    const { newStatus, notes } = req.body;
+    const { newStatus, notes, reasonOrNotes, assignedTechnicianId } = req.body;
+    const statusNotes = reasonOrNotes || notes || 'Status updated';
     const shopId = req.user!.shopId;
     const client = getClient();
 
@@ -651,17 +652,17 @@ const updateJobStatusHandler = async (req: Request, res: Response) => {
     }
 
     await client.execute({
-      sql: `UPDATE service_jobs SET current_status = ?, updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
-      args: [newStatus, shopId, actualJobId],
+      sql: `UPDATE service_jobs SET current_status = ?, assigned_technician_id = COALESCE(?, assigned_technician_id), updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+      args: [newStatus, assignedTechnicianId || null, shopId, actualJobId],
     });
 
     await client.execute({
       sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, newStatus, req.user!.userId, notes || 'Status updated'],
+      args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, newStatus, req.user!.userId, statusNotes],
     });
 
-    res.json({ success: true, message: `Status updated to ${newStatus}`, data: { status: newStatus } });
+    res.json({ success: true, message: `Status updated to ${newStatus}`, data: { jobId: actualJobId, previousStatus: currentStatus, newStatus, status: newStatus } });
   } catch (error: unknown) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }
@@ -670,6 +671,31 @@ const updateJobStatusHandler = async (req: Request, res: Response) => {
 jobsRouter.put('/:id/status', validateBody(updateJobStatusSchema), updateJobStatusHandler);
 jobsRouter.post('/:id/status', validateBody(updateJobStatusSchema), updateJobStatusHandler);
 
+// Assign Technician to Job
+jobsRouter.post('/:id/assign', async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const { technicianId } = req.body;
+    const shopId = req.user!.shopId;
+    const client = getClient();
+
+    const jobRes = await client.execute({
+      sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`,
+      args: [shopId, id, id],
+    });
+    if (jobRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'Job not found.' });
+    }
+    const actualJobId = String(jobRes.rows[0].id);
+    await client.execute({
+      sql: `UPDATE service_jobs SET assigned_technician_id = ?, updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+      args: [technicianId || null, shopId, actualJobId],
+    });
+    res.json({ success: true, message: 'Technician assigned.' });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
 
 // Add Hardware Inspection (Scoped to current tenant shop)
 jobsRouter.post('/:id/inspection', validateBody(jobInspectionSchema), async (req, res) => {
@@ -680,7 +706,7 @@ jobsRouter.post('/:id/inspection', validateBody(jobInspectionSchema), async (req
 
     // Verify job belongs to current tenant shop
     const jobRes = await client.execute({
-      sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`,
+      sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`,
       args: [shopId, id, id],
     });
     if (jobRes.rows.length === 0) {
@@ -688,8 +714,22 @@ jobsRouter.post('/:id/inspection', validateBody(jobInspectionSchema), async (req
       return;
     }
     const actualJobId = String(jobRes.rows[0].id);
+    const currentStatus = String(jobRes.rows[0].current_status);
 
-    const { powerStatus, displayStatus, motherboardStatus, bodyCondition, waterDamage, shortCircuit, notes } = req.body;
+    const {
+      powerStatus,
+      displayStatus,
+      motherboardStatus,
+      bodyCondition,
+      waterDamage,
+      waterDamageDetected,
+      shortCircuit,
+      shortCircuitDetected,
+      notes,
+      inspectionNotes,
+      checklistItems,
+      transitionToUnderInspection,
+    } = req.body;
 
     const inspId = `INSP-${Date.now()}`;
     await client.execute({
@@ -707,13 +747,36 @@ jobsRouter.post('/:id/inspection', validateBody(jobInspectionSchema), async (req
         displayStatus || null,
         motherboardStatus || null,
         bodyCondition || null,
-        waterDamage ? 1 : 0,
-        shortCircuit ? 1 : 0,
-        notes || null,
+        (waterDamageDetected ?? waterDamage) ? 1 : 0,
+        (shortCircuitDetected ?? shortCircuit) ? 1 : 0,
+        inspectionNotes ?? notes ?? null,
       ],
     });
 
-    res.json({ success: true, data: { id: inspId } });
+    if (Array.isArray(checklistItems)) {
+      await client.execute({ sql: `DELETE FROM job_checklists WHERE shop_id = ? AND job_id = ?`, args: [shopId, actualJobId] });
+      for (const item of checklistItems) {
+        await client.execute({
+          sql: `INSERT INTO job_checklists (id, shop_id, job_id, checklist_item_name, is_checked, checked_by, checked_at)
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+          args: [`CHK-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`, shopId, actualJobId, item.name, item.isChecked ? 1 : 0, req.user!.userId],
+        });
+      }
+    }
+
+    if (transitionToUnderInspection && (currentStatus === 'RECEIVED' || currentStatus === 'WAITING_FOR_INSPECTION')) {
+      await client.execute({
+        sql: `UPDATE service_jobs SET current_status = 'UNDER_INSPECTION', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+        args: [shopId, actualJobId],
+      });
+      await client.execute({
+        sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+              VALUES (?, ?, ?, ?, 'UNDER_INSPECTION', ?, 'Technical inspection started')`,
+        args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user!.userId],
+      });
+    }
+
+    res.json({ success: true, data: { id: inspId, inspectionId: inspId } });
   } catch (error: unknown) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }
@@ -728,7 +791,7 @@ jobsRouter.post('/:id/diagnosis', validateBody(jobDiagnosisSchema), async (req, 
 
     // Verify job belongs to current tenant shop
     const jobRes = await client.execute({
-      sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`,
+      sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`,
       args: [shopId, id, id],
     });
     if (jobRes.rows.length === 0) {
@@ -736,8 +799,22 @@ jobsRouter.post('/:id/diagnosis', validateBody(jobDiagnosisSchema), async (req, 
       return;
     }
     const actualJobId = String(jobRes.rows[0].id);
+    const currentStatus = String(jobRes.rows[0].current_status);
 
-    const { rootCause, voltageRails, faultyComponents, recommendedAction } = req.body;
+    const {
+      rootCause,
+      rootCauseAnalysis,
+      voltageRails,
+      voltageRailsChecked,
+      faultyComponents,
+      faultyComponentsIdentified,
+      recommendedAction,
+      transitionStatus,
+    } = req.body;
+
+    const finalRootCause = String(rootCauseAnalysis || rootCause || '').trim();
+    const railsRaw = voltageRailsChecked ?? voltageRails;
+    const railsSerialized = railsRaw ? (typeof railsRaw === 'string' ? railsRaw : JSON.stringify(railsRaw)) : null;
 
     const diagId = `DIAG-${Date.now()}`;
     await client.execute({
@@ -750,14 +827,223 @@ jobsRouter.post('/:id/diagnosis', validateBody(jobDiagnosisSchema), async (req, 
         shopId,
         actualJobId,
         req.user!.userId,
-        rootCause,
-        voltageRails ? JSON.stringify(voltageRails) : null,
-        faultyComponents || null,
+        finalRootCause,
+        railsSerialized,
+        faultyComponentsIdentified ?? faultyComponents ?? null,
         recommendedAction || null,
       ],
     });
 
-    res.json({ success: true, data: { id: diagId } });
+    let newStatus: string | undefined;
+    if (transitionStatus && ['RECEIVED', 'WAITING_FOR_INSPECTION', 'UNDER_INSPECTION'].includes(currentStatus)) {
+      newStatus = 'DIAGNOSIS_COMPLETED';
+      await client.execute({
+        sql: `UPDATE service_jobs SET current_status = 'DIAGNOSIS_COMPLETED', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+        args: [shopId, actualJobId],
+      });
+      await client.execute({
+        sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+              VALUES (?, ?, ?, ?, 'DIAGNOSIS_COMPLETED', ?, 'Technician diagnosis completed')`,
+        args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user!.userId],
+      });
+    }
+
+    res.json({ success: true, data: { id: diagId, diagnosisId: diagId, newStatus } });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// Add & Delete Repair Plan Services
+jobsRouter.post('/:id/repair-plan', async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user!.shopId;
+    const { serviceName, sacCode = '998714', laborCharge = 0, discount = 0, taxRate = 18 } = req.body;
+    const client = getClient();
+
+    const jobRes = await client.execute({ sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0) return res.status(404).json({ success: false, error: 'Job not found.' });
+    const actualJobId = String(jobRes.rows[0].id);
+
+    const serviceId = `SRV-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    await client.execute({
+      sql: `INSERT INTO job_services (id, shop_id, job_id, service_name, sac_code, labor_charge, discount, tax_rate)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [serviceId, shopId, actualJobId, String(serviceName || 'Repair Service').trim(), sacCode, Number(laborCharge || 0), Number(discount || 0), Number(taxRate ?? 18)],
+    });
+    res.json({ success: true, data: { serviceId } });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+jobsRouter.delete('/repair-plan/:serviceId', async (req, res) => {
+  try {
+    const serviceId = String(req.params.serviceId);
+    const shopId = req.user!.shopId;
+    const client = getClient();
+    await client.execute({ sql: `DELETE FROM job_services WHERE id = ? AND shop_id = ?`, args: [serviceId, shopId] });
+    res.json({ success: true });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// Add & Delete Required Spare Parts
+jobsRouter.post('/:id/parts', async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user!.shopId;
+    const { partName, serialNumber, quantity = 1, unitCostPrice = 0, unitSellingPrice = 0, hsnCode = '8471', taxRate = 18, warrantyMonths = 0 } = req.body;
+    const client = getClient();
+
+    const jobRes = await client.execute({ sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0) return res.status(404).json({ success: false, error: 'Job not found.' });
+    const actualJobId = String(jobRes.rows[0].id);
+
+    const partId = `JPT-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    await client.execute({
+      sql: `INSERT INTO job_parts (id, shop_id, job_id, part_name, serial_number, quantity, unit_cost_price, unit_selling_price, hsn_code, tax_rate, warranty_months)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [partId, shopId, actualJobId, String(partName || 'Spare Part').trim(), serialNumber || null, Number(quantity || 1), Number(unitCostPrice || 0), Number(unitSellingPrice || 0), hsnCode, Number(taxRate ?? 18), Number(warrantyMonths || 0)],
+    });
+    res.json({ success: true, data: { partId } });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+jobsRouter.delete('/parts/:partId', async (req, res) => {
+  try {
+    const partId = String(req.params.partId);
+    const shopId = req.user!.shopId;
+    const client = getClient();
+    await client.execute({ sql: `DELETE FROM job_parts WHERE id = ? AND shop_id = ?`, args: [partId, shopId] });
+    res.json({ success: true });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// Log Repair Bench Activity & Time
+jobsRouter.post('/:id/activities', async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user!.shopId;
+    const { activityTitle, description, timeSpentMinutes = 0, transitionToUnderRepair } = req.body;
+    const client = getClient();
+
+    const jobRes = await client.execute({ sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0) return res.status(404).json({ success: false, error: 'Job not found.' });
+    const actualJobId = String(jobRes.rows[0].id);
+    const currentStatus = String(jobRes.rows[0].current_status);
+
+    const activityId = `ACT-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    await client.execute({
+      sql: `INSERT INTO job_repair_activities (id, shop_id, job_id, technician_id, activity_title, description, time_spent_minutes)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      args: [activityId, shopId, actualJobId, req.user!.userId, String(activityTitle || 'Bench Repair').trim(), description || null, Number(timeSpentMinutes || 0)],
+    });
+
+    if (transitionToUnderRepair && currentStatus !== 'UNDER_REPAIR' && currentStatus !== 'DELIVERED') {
+      await client.execute({
+        sql: `UPDATE service_jobs SET current_status = 'UNDER_REPAIR', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+        args: [shopId, actualJobId],
+      });
+      await client.execute({
+        sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+              VALUES (?, ?, ?, ?, 'UNDER_REPAIR', ?, 'Active repair started')`,
+        args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user!.userId],
+      });
+    }
+
+    res.json({ success: true, data: { activityId } });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// Add Internal / Customer-Facing Note
+jobsRouter.post('/:id/notes', async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user!.shopId;
+    const { content, noteType = 'INTERNAL' } = req.body;
+    const client = getClient();
+
+    const jobRes = await client.execute({ sql: `SELECT id FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0) return res.status(404).json({ success: false, error: 'Job not found.' });
+    const actualJobId = String(jobRes.rows[0].id);
+
+    const noteId = `NOTE-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    await client.execute({
+      sql: `INSERT INTO job_notes (id, shop_id, job_id, user_id, note_type, content) VALUES (?, ?, ?, ?, ?, ?)`,
+      args: [noteId, shopId, actualJobId, req.user!.userId, noteType, String(content || '').trim()],
+    });
+    res.json({ success: true, data: { noteId } });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// Complete Repair & Quality Check Signoff
+jobsRouter.post('/:id/complete', async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user!.shopId;
+    const { summaryNotes, testingNotes, recommendations } = req.body;
+    const client = getClient();
+
+    const jobRes = await client.execute({ sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0) return res.status(404).json({ success: false, error: 'Job not found.' });
+    const actualJobId = String(jobRes.rows[0].id);
+    const currentStatus = String(jobRes.rows[0].current_status);
+
+    await client.execute({
+      sql: `UPDATE service_jobs SET current_status = 'READY_FOR_DELIVERY', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+      args: [shopId, actualJobId],
+    });
+
+    const details = [summaryNotes, testingNotes ? `Testing: ${testingNotes}` : '', recommendations ? `Notes: ${recommendations}` : ''].filter(Boolean).join(' | ');
+    await client.execute({
+      sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+            VALUES (?, ?, ?, ?, 'READY_FOR_DELIVERY', ?, ?)`,
+      args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user!.userId, details || 'Repair completed & QC passed'],
+    });
+
+    res.json({ success: true, data: { jobId: actualJobId } });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// Mark Device Unrepairable
+jobsRouter.post('/:id/unrepairable', async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user!.shopId;
+    const { rootCause, technicalJustification, note } = req.body;
+    const client = getClient();
+
+    const jobRes = await client.execute({ sql: `SELECT id, current_status FROM service_jobs WHERE shop_id = ? AND (id = ? OR job_number = ?)`, args: [shopId, id, id] });
+    if (jobRes.rows.length === 0) return res.status(404).json({ success: false, error: 'Job not found.' });
+    const actualJobId = String(jobRes.rows[0].id);
+    const currentStatus = String(jobRes.rows[0].current_status);
+
+    await client.execute({
+      sql: `UPDATE service_jobs SET current_status = 'UNREPAIRABLE', updated_at = CURRENT_TIMESTAMP WHERE shop_id = ? AND id = ?`,
+      args: [shopId, actualJobId],
+    });
+
+    const reason = [rootCause, technicalJustification, note].filter(Boolean).join(' — ');
+    await client.execute({
+      sql: `INSERT INTO job_status_history (id, shop_id, job_id, previous_status, new_status, changed_by, reason_or_notes)
+            VALUES (?, ?, ?, ?, 'UNREPAIRABLE', ?, ?)`,
+      args: [`JSH-${Date.now()}`, shopId, actualJobId, currentStatus, req.user!.userId, reason || 'Marked unrepairable'],
+    });
+
+    res.json({ success: true, data: { jobId: actualJobId } });
   } catch (error: unknown) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }

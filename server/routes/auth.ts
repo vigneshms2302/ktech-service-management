@@ -247,9 +247,10 @@ authRouter.post('/pin', validateBody(pinLoginSchema), async (req, res) => {
     });
     const permissions = permRes.rows.map((r) => (r as Record<string, unknown>).code as string);
 
+    const resolvedShopId = String(user.shop_id);
     const token = generateToken({
       userId: String(user.id),
-      shopId,
+      shopId: resolvedShopId,
       username: String(user.username),
       fullName: String(user.full_name),
       roleId: String(user.role_id),
@@ -261,7 +262,7 @@ authRouter.post('/pin', validateBody(pinLoginSchema), async (req, res) => {
       token,
       user: {
         id: user.id,
-        shopId,
+        shopId: resolvedShopId,
         shopName: user.shop_name,
         username: user.username,
         fullName: user.full_name,
@@ -404,6 +405,93 @@ authRouter.post('/users', authenticateToken, validateBody(createUserSchema), asy
     });
 
     res.json({ success: true, data: { id: userId, username: cleanUsername, fullName, roleId, email: cleanEmail } });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// Update Shop Staff Profile
+authRouter.put('/users/:id', authenticateToken, async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user!.shopId;
+    const { fullName, roleId, password, pinCode, phone, email } = req.body;
+    const client = getClient();
+
+    const existing = await client.execute({
+      sql: `SELECT id FROM users WHERE id = ? AND shop_id = ?`,
+      args: [id, shopId],
+    });
+    if (existing.rows.length === 0) {
+      res.status(404).json({ success: false, error: 'Staff member not found.' });
+      return;
+    }
+
+    const updates: string[] = [];
+    const args: (string | number | null)[] = [];
+    if (fullName !== undefined) {
+      updates.push('full_name = ?');
+      args.push(String(fullName).trim());
+    }
+    if (roleId !== undefined) {
+      updates.push('role_id = ?');
+      args.push(String(roleId));
+    }
+    if (phone !== undefined) {
+      updates.push('phone = ?');
+      args.push(phone ? String(phone).trim() : null);
+    }
+    if (email !== undefined) {
+      updates.push('email = ?');
+      args.push(email && String(email).trim() ? String(email).trim().toLowerCase() : null);
+    }
+    if (pinCode !== undefined && String(pinCode).trim()) {
+      updates.push('pin_code = ?');
+      args.push(String(pinCode).trim());
+    }
+    if (password !== undefined && String(password).trim()) {
+      const pwd = String(password).trim();
+      updates.push('password_hash = ?', 'encrypted_recovery_password = ?');
+      args.push(hashPassword(pwd), encryptSecret(pwd));
+    }
+
+    if (updates.length > 0) {
+      args.push(id, shopId);
+      await client.execute({
+        sql: `UPDATE users SET ${updates.join(', ')} WHERE id = ? AND shop_id = ?`,
+        args,
+      });
+    }
+
+    res.json({ success: true, message: 'Staff profile updated.' });
+  } catch (error: unknown) {
+    res.status(500).json({ success: false, error: (error as Error).message });
+  }
+});
+
+// Activate / Deactivate Shop Staff Member
+authRouter.put('/users/:id/status', authenticateToken, async (req, res) => {
+  try {
+    const id = String(req.params.id);
+    const shopId = req.user!.shopId;
+    const { isActive } = req.body;
+    const client = getClient();
+
+    if (id === req.user!.userId && isActive === false) {
+      res.status(400).json({ success: false, error: 'You cannot deactivate your own active account.' });
+      return;
+    }
+
+    const result = await client.execute({
+      sql: `UPDATE users SET is_active = ? WHERE id = ? AND shop_id = ?`,
+      args: [isActive ? 1 : 0, id, shopId],
+    });
+    if (result.rowsAffected === 0) {
+      res.status(404).json({ success: false, error: 'Staff member not found.' });
+      return;
+    }
+
+    res.json({ success: true, message: isActive ? 'Staff account activated.' : 'Staff account deactivated.' });
   } catch (error: unknown) {
     res.status(500).json({ success: false, error: (error as Error).message });
   }
